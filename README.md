@@ -24,6 +24,14 @@ python3 assembler_site.py
 
 (même enchaînement pour `mobilisations`, `transports`, `poste`, `logement`, `education` ; `calculer_chiffres_comparaisons.py` rapporte ensuite les services à la population et les compare à l'Europe et à l'OCDE, avant la génération des rapports ; `calculer_chiffres_territoires.py` et `generer_rapport_territoires.py` croisent les cinq thèmes.)
 
+## Mettre à jour les mobilisations
+
+1. Ajouter ou modifier les luttes dans le tableau « Luttes locales contre les fermetures », puis l'exporter en CSV (il arrive dans Téléchargements).
+2. Lancer `python3 importer_luttes.py` : le script prend le dernier export, liste les luttes ajoutées, retirées ou modifiées, bloque si un département ou un statut est mal écrit, archive l'ancien export puis régénère la page et le site.
+3. Vérifier la page (`site_services_publics/mobilisations.html`), puis publier avec `python3 importer_luttes.py --publier` (commit et envoi sur GitHub).
+
+Une commune mal orthographiée reste au centre de son département et est signalée par le script ; un service nouveau est classé « Autre » tant qu'il n'est pas ajouté à la table `SECTEURS` de `nettoyer_mobilisations.py`.
+
 ## Données et méthode
 
 Les données ne sont pas versionnées dans ce dépôt (plusieurs centaines de Mo) : elles se retéléchargent depuis leurs producteurs et se placent dans `donnees_brutes/<thème>/`. La liste complète des jeux de données, avec lien direct, licence et date de téléchargement, figure sur la page « Méthode et sources » du site (`site_services_publics/methode.html`, générée à partir de `kit_presse.py`).

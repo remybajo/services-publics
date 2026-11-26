@@ -49,7 +49,7 @@ STATUTS = [s for s in ST if ST[s] or any(x["statut"] == s for x in LIGNES)]
 COULEURS = {"Santé": ("#d9453f", "#ff6b63"), "La Poste": ("#d49a00", "#f2bd2c"), "Éducation": ("#7b4fd6", "#a283ef"),
             "Secours et sécurité": ("#2a78d6", "#5a9cf0"), "Transports": ("#1f9e89", "#3cc2a9"),
             "Administration et justice": ("#5f6673", "#a4abb6"), "Petite enfance et social": ("#c2417a", "#e86fa5"),
-            "Culture et sport": ("#8a6d3b", "#c4a06a")}
+            "Culture et sport": ("#8a6d3b", "#c4a06a"), "Autre": ("#858b94", "#8b9099")}
 assert set(SECTEURS) <= set(COULEURS), set(SECTEURS) - set(COULEURS)
 
 
@@ -86,16 +86,13 @@ EPINGLE = "M0 0C-1.2-3.2-5-5.6-5-9.4A5 5 0 0 1 5-9.4C5-5.6 1.2-3.2 0 0Z"  # épi
 explorateur = f"""
 <section id="carte" class="explorateur">
   <h2>La carte des luttes locales</h2>
-  <p>Chaque point est une commune où la presse locale a rapporté la menace, la fermeture ou la dégradation d'un service public ; les épingles signalent une mobilisation repérée. Touchez un point pour lire les articles, un département pour le sélectionner ; filtrez par région, secteur ou statut.</p>
+  <p>Chaque point est une commune où la presse locale a rapporté la menace, la fermeture ou la dégradation d'un service public. Touchez un point pour lire les articles, un département pour le sélectionner ; filtrez par région, secteur ou statut.</p>
   <div class="filtres">
     <div class="listes">
       <label>Région <select id="f-region"><option value="">Toutes les régions</option></select></label>
       <label>Département <select id="f-dep"><option value="">Tous les départements</option></select></label>
       <label>Commune ou mot-clé <input id="f-texte" type="search" placeholder="Rechercher…"></label>
     </div>
-    <fieldset><legend>Afficher</legend><div class="puces" id="f-mob">
-      <button type="button" data-v="0" aria-pressed="true">Tout</button><button type="button" data-v="1" aria-pressed="false">Mobilisations repérées</button><button type="button" data-v="2" aria-pressed="false">Sans mobilisation repérée</button>
-    </div></fieldset>
     <fieldset><legend>Secteurs</legend><div class="puces" id="f-secteurs"></div></fieldset>
     <fieldset><legend>Statuts</legend><div class="puces" id="f-statuts"></div></fieldset>
     <div class="cases">
@@ -113,10 +110,9 @@ explorateur = f"""
         <div class="bulle" role="status"></div>
       </div>
       <div class="legende-pts">
-        <span><svg viewBox="-6 -12 12 13" width="12" height="13"><path d="{EPINGLE}" class="leg-ep"/></svg>mobilisation repérée</span>
-        <span><svg viewBox="-5 -5 10 10" width="10" height="10"><circle r="3.5" class="leg-pt"/></svg>sans mobilisation repérée</span>
-        <span><svg viewBox="-8 -8 16 16" width="14" height="14"><circle r="7" class="leg-pt"/><text y="3" text-anchor="middle" font-size="8" fill="#fff">3</text></svg>plusieurs situations dans la commune</span>
-        <span><svg viewBox="-5 -5 10 10" width="10" height="10"><circle r="3.5" class="leg-creux"/></svg>commune non précisée (centre du département)</span>
+        <span><svg viewBox="-6 -12 12 13"><path d="{EPINGLE}" class="leg-ep"/></svg>une commune (couleur : secteur le plus cité)</span>
+        <span><svg viewBox="-7 -15 14 16"><path d="{EPINGLE}" class="leg-ep" transform="scale(1.4)"/><text y="-7.5" text-anchor="middle" font-size="7" font-weight="700" fill="#fff">3</text></svg>nombre de situations dans la commune</span>
+        <span><svg viewBox="-6 -12 12 13"><path d="{EPINGLE}" class="leg-creux"/></svg>commune non précisée (centre du département)</span>
       </div>
       <p class="limite">La densité des points dépend aussi de la couverture par la presse locale : une zone sans point n'est pas une zone sans lutte.</p>
     </div>
@@ -132,7 +128,7 @@ JS = """
   var svg = document.querySelector('.mob-carte svg'), bulle = document.querySelector('.mob-carte .bulle'),
       cadre = document.querySelector('.mob-carte .cadre'), deps = svg.querySelectorAll('path.dep'), calque = svg.querySelector('.pts');
   var VB0 = svg.getAttribute('viewBox').split(' ').map(Number), vb = VB0.slice(), PAS = 40, montre = PAS;
-  var etat = { region: '', dep: '', commune: '', se: {}, st: {}, mob: 0, prive: false, q: '' };
+  var etat = { region: '', dep: '', commune: '', se: {}, st: {}, prive: false, q: '' };
   D.se.forEach(function (_, i) { etat.se[i] = true; });
   D.st.forEach(function (_, i) { etat.st[i] = true; });
   var MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -146,7 +142,6 @@ JS = """
   D.s.forEach(function (s) { if (!s[14]) { s[14] = centres[s[0]]; s.creux = true; } });
   function garde(s, sauf) {
     if (!etat.prive && s[13]) return false;
-    if (sauf !== 'mob' && ((etat.mob === 1 && !s[5]) || (etat.mob === 2 && s[5]))) return false;
     if (sauf !== 'se' && !etat.se[s[3]]) return false;
     if (sauf !== 'st' && !etat.st[s[4]]) return false;
     if (sauf !== 'geo') {
@@ -207,30 +202,21 @@ JS = """
     if (aGlisse) { vb[0] = glisse[2] - dx * k; vb[1] = glisse[3] - dy * k; svg.setAttribute('viewBox', vb.join(' ')); bulle.style.display = 'none'; }
   });
   window.addEventListener('pointerup', function () { glisse = null; });
-  // Points : un par commune, couleur du secteur le plus cité, épingle si une mobilisation est repérée
+  // Points : une épingle par commune, couleur du secteur le plus cité, nombre de situations
   var visibles = [];
   function dessiner() {
     while (calque.firstChild) calque.removeChild(calque.firstChild);
     var k = vb[2] / VB0[2], groupes = {}, ordre = [];
     visibles.forEach(function (s) { if (!groupes[s[15]]) { groupes[s[15]] = []; ordre.push(s[15]); } groupes[s[15]].push(s); });
-    ordre.sort(function (a, b) {
-      var ma = groupes[a].some(function (s) { return s[5]; }), mb = groupes[b].some(function (s) { return s[5]; });
-      return (ma - mb) || (groupes[a][0][14][1] - groupes[b][0][14][1]);
-    });
+    ordre.sort(function (a, b) { return groupes[a][0][14][1] - groupes[b][0][14][1]; });
     ordre.forEach(function (cle) {
       var g = groupes[cle], s0 = g[0], x = s0[14][0], y = s0[14][1], nb = g.length, cpt = {}, plus = 0, se = 0;
-      var mob = g.some(function (s) { return s[5]; });
       g.forEach(function (s) { cpt[s[3]] = (cpt[s[3]] || 0) + 1; if (cpt[s[3]] > plus) { plus = cpt[s[3]]; se = s[3]; } });
       var grp = sel('g', { 'class': 'pt se' + se + (s0.creux ? ' creux' : '') + (etat.commune === cle ? ' actif' : ''), transform: 'translate(' + x + ' ' + y + ') scale(' + k + ')', tabindex: '0' });
       grp.setAttribute('aria-label', (s0.creux ? 'Commune non précisée' : s0[1]) + ', ' + nb + ' situation' + (nb > 1 ? 's' : ''));
-      if (mob) {
-        var e = 1.2 + (nb > 1 ? 0.25 + Math.sqrt(nb) * 0.15 : 0);
-        grp.appendChild(sel('path', { d: EP, transform: 'scale(' + e + ')' }));
-        if (nb > 1) { var t = sel('text', { y: -9.4 * e, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 6.5 }); t.textContent = nb; grp.appendChild(t); }
-      } else {
-        grp.appendChild(sel('circle', { r: nb > 1 ? 4.8 + Math.sqrt(nb) * 1.6 : 4 }));
-        if (nb > 1) { var t2 = sel('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 6.5 }); t2.textContent = nb; grp.appendChild(t2); }
-      }
+      var e = 1.2 + (nb > 1 ? 0.25 + Math.sqrt(nb) * 0.15 : 0);
+      grp.appendChild(sel('path', { d: EP, transform: 'scale(' + e + ')' }));
+      if (nb > 1) { var t = sel('text', { y: -9.4 * e, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 6.5 }); t.textContent = nb; grp.appendChild(t); }
       grp.addEventListener('pointermove', function (ev) { if (!aGlisse) montrerPoint(g, ev); });
       grp.addEventListener('pointerleave', function () { bulle.style.display = 'none'; });
       grp.addEventListener('click', function (ev) { ev.stopPropagation(); if (aGlisse) return; choisirCommune(cle); });
@@ -270,12 +256,10 @@ JS = """
         b.querySelector('.n').textContent = ' ' + (k[b.dataset.i] || 0);
       });
     });
-    Array.prototype.forEach.call($('f-mob').children, function (b) { b.setAttribute('aria-pressed', +b.dataset.v === etat.mob ? 'true' : 'false'); });
     var l = D.s.filter(function (s) { return garde(s); });
-    var nbMob = l.filter(function (s) { return s[5]; }).length;
     var sc = etat.commune && D.s.filter(function (s) { return s[15] === etat.commune; })[0];
     var lieu = sc ? (sc.creux ? 'commune non précisée, ' : sc[1] + ', ') + D.d[sc[0]][0] : etat.dep ? D.d[etat.dep][0] : (etat.region ? D.r[etat.region] : 'France entière');
-    $('compte').textContent = l.length + ' situation' + (l.length > 1 ? 's' : '') + ' · ' + lieu + ' · dont ' + nbMob + ' avec une mobilisation repérée';
+    $('compte').textContent = l.length + ' situation' + (l.length > 1 ? 's' : '') + ' · ' + lieu;
     var cc = $('choix-commune'); cc.innerHTML = '';
     if (etat.commune) {
       var s0 = D.s.filter(function (s) { return s[15] === etat.commune; })[0];
@@ -289,7 +273,6 @@ JS = """
       var t = el('div', 'sit-tete'); t.appendChild(el('i', 'pastille se' + s[3])); t.appendChild(el('strong', '', s[1])); t.appendChild(el('span', '', D.d[s[0]][0] + ' (' + s[0] + ')')); a.appendChild(t);
       var b = el('div', 'badges');
       b.appendChild(el('span', 'b st' + s[4], D.st[s[4]])); b.appendChild(el('span', 'b', s[2]));
-      if (s[5]) b.appendChild(el('span', 'b mob', 'Mobilisation repérée'));
       if (s[13]) b.appendChild(el('span', 'b', s[13] === 'privee' ? 'Structure privée' : 'Structure associative'));
       a.appendChild(b);
       if (/^https?:\\/\\//.test(s[10])) { var lien = el('a', 'titre', s[9]); lien.href = s[10]; lien.target = '_blank'; lien.rel = 'noopener noreferrer'; a.appendChild(lien); }
@@ -310,10 +293,9 @@ JS = """
     montre = PAS; maj();
   });
   $('f-texte').addEventListener('input', function (e) { etat.q = norm(e.target.value.trim()); montre = PAS; maj(); });
-  Array.prototype.forEach.call($('f-mob').children, function (b) { b.addEventListener('click', function () { etat.mob = +b.dataset.v; montre = PAS; maj(); }); });
   $('f-prive').addEventListener('change', function (e) { etat.prive = e.target.checked; montre = PAS; maj(); });
   $('f-raz').addEventListener('click', function () {
-    etat.region = ''; etat.dep = ''; etat.commune = ''; etat.mob = 0; etat.prive = false; etat.q = '';
+    etat.region = ''; etat.dep = ''; etat.commune = ''; etat.prive = false; etat.q = '';
     D.se.forEach(function (_, i) { etat.se[i] = true; }); D.st.forEach(function (_, i) { etat.st[i] = true; });
     $('f-region').value = ''; $('f-texte').value = ''; $('f-prive').checked = false;
     remplirDeps(); cadrerRegion(); montre = PAS; maj();
@@ -346,7 +328,6 @@ f_actee, f_part, menace, degrade = (ST[s] for s in ("Fermeture actée ou annonc�
 g_st = barres_h([(s, v) for s, v in ST.items()], n, "Situations relevées par statut", couleur="var(--alerte)")
 s_st = section("0", "Où en sont-elles", f"{n(f_actee)} fermetures actées ou annoncées et {n(f_part)} fermetures partielles", g_st, f"""
   <p class="take">Sur {n(T)} situations relevées, <strong>{n(f_actee)}</strong> concernent une fermeture actée ou annoncée et <strong>{n(f_part)}</strong> une fermeture partielle ; {n(menace)} sont des menaces de fermeture et {n(degrade)} des services dégradés.</p>
-  <p>Une mobilisation (pétition, rassemblement, motion, collectif…) est repérée dans les articles pour {n(C['mobilisation_reperee'])} d'entre elles ({part(C['mobilisation_reperee'])}).</p>
   {limite(f"statut attribué d'après les articles, à la date du dernier article : la situation a pu évoluer depuis. Pour {n(C['issue_signalee'])} situations, la source note que la fermeture a été évitée, repoussée ou démentie (remarque affichée dans la liste).")}""")
 
 top = list(SE.items())
@@ -361,7 +342,7 @@ lect = lecture("Ces situations ne mesurent pas le nombre de fermetures en France
 # Tableau « Votre département »
 lignes_tab = "".join(
     f'<tr><td data-v="{c}">{c}</td><td data-v="{o["departement"]}">{o["departement"]}</td><td data-v="{o["region"]}">{o["region"]}</td>'
-    f'<td class="num" data-v="{o["total"]}">{o["total"]}</td><td class="num" data-v="{o["mobilisation"]}">{o["mobilisation"]}</td>'
+    f'<td class="num" data-v="{o["total"]}">{o["total"]}</td>'
     f'<td class="num" data-v="{o["fermeture_actee"]}">{o["fermeture_actee"]}</td><td data-v="{o["secteur_principal"]}">{o["secteur_principal"]}</td></tr>'
     for c, o in C["par_departement"].items())
 tableau = f"""
@@ -371,7 +352,7 @@ tableau = f"""
   <p>Cliquez sur un en-tête pour trier ; tapez un nom ou un numéro pour filtrer. Seuls les {n(C['nb_departements'])} départements où au moins une situation a été relevée figurent dans le tableau.</p>
   <input id="filtre" type="search" placeholder="Rechercher un département…" aria-label="Rechercher un département">
   <div class="tbl"><table id="tdep">
-    <thead><tr><th>N°</th><th>Département</th><th>Région</th><th class="num">Situations relevées</th><th class="num">dont mobilisation repérée</th><th class="num">dont fermeture actée ou annoncée</th><th>Secteur le plus cité</th></tr></thead>
+    <thead><tr><th>N°</th><th>Département</th><th>Région</th><th class="num">Situations relevées</th><th class="num">dont fermeture actée ou annoncée</th><th>Secteur le plus cité</th></tr></thead>
     <tbody>{lignes_tab}</tbody>
   </table></div>
   <p><strong>Source :</strong> relevé « Luttes locales contre les fermetures », articles parus du {jour(C['premier_article_min'])} au {jour(C['dernier_article_max'])}, hors structures signalées comme privées ou associatives.</p>
@@ -408,7 +389,6 @@ fiab = f"""
     <tr><td>Source</td><td>Veille de la presse locale et régionale ({n(C['nb_titres_presse'])} sites de presse, {n(C['nb_articles'])} articles), non exhaustive</td><td>Chiffres minimums ; la carte reflète aussi la couverture des titres de presse selon les territoires</td></tr>
     <tr><td>Unité</td><td>Une situation = une commune et un service, rapportés dans au moins un article ; une ligne peut concerner plusieurs établissements</td><td>Ne mesure pas un nombre d'établissements fermés</td></tr>
     <tr><td>Statut</td><td>Attribué d'après les articles, à la date du dernier article ; {n(C['issue_signalee'])} situations avec fermeture évitée, repoussée ou démentie selon la source</td><td>La situation a pu évoluer ; remarque affichée dans la liste</td></tr>
-    <tr><td>Mobilisation repérée</td><td>Indiquée quand un article mentionne une mobilisation</td><td>L'absence d'indication ne prouve pas l'absence de mobilisation</td></tr>
     <tr><td>Structures non publiques</td><td>{n(NP['total'])} situations signalées par la source comme privées ({n(NP.get('privee', 0))}) ou associatives ({n(NP.get('associative', 0))})</td><td>Exclues des chiffres ; consultables sur la carte en cochant la case prévue</td></tr>
     <tr><td>Communes</td><td>{n(C['commune_a_verifier'])} situations dont la commune est à vérifier selon la source ; {n(C['commune_non_localisee'])} sans commune précise ; {n(C['commune_rapprochee'])} rapprochée d'une commune officielle (agglomération de Saint-Étienne placée à Saint-Étienne)</td><td>Points placés au centre de la commune ; sans commune précise, au centre du département (marqueur creux) ; remarques affichées dans la liste</td></tr>
     <tr><td>Secteurs</td><td>Regroupement des services fait par le projet (table explicite dans le script)</td><td>Le service d'origine reste affiché pour chaque situation</td></tr>
@@ -427,7 +407,7 @@ bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon
 tuiles = f"""
   <div class="tiles">
     <div class="tile"><div class="v">{n(T)}</div><div class="l">situations relevées dans la presse locale depuis le {jour(C['date_debut'])}</div></div>
-    <div class="tile"><div class="v">{n(C['mobilisation_reperee'])}</div><div class="l">avec une mobilisation repérée dans les articles</div></div>
+    <div class="tile"><div class="v">{n(C['nb_articles'])}</div><div class="l">articles de {n(C['nb_titres_presse'])} sites de presse locale et régionale</div></div>
     <div class="tile"><div class="v">{n(f_actee)}</div><div class="l">fermetures actées ou annoncées, et {n(f_part)} fermetures partielles</div></div>
     <div class="tile"><div class="v">{n(C['nb_communes'])}</div><div class="l">communes dans {n(C['nb_departements'])} départements</div></div>
   </div>"""
@@ -503,7 +483,6 @@ STYLE_SUPPL = """<style>
 .b { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--ring); color: var(--ink-2); }
 .b.st0 { background: var(--alerte); border-color: var(--alerte); color: #fff; }
 .b.st1 { border-color: var(--alerte); color: var(--alerte); }
-.b.mob { background: var(--accent-wash); color: var(--ink); }
 .sit .titre { font-weight: 600; line-height: 1.35; color: var(--s1); margin: 0; }
 .sit .meta, .sit .remarque, .vide { font-size: 13px; color: var(--ink-2); margin: 0; }
 .sit .remarque { font-style: italic; }

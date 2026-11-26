@@ -101,8 +101,8 @@ def main():
         if not code:
             anomalies.append("departement_inconnu")
         service = r["Service concerné"].strip()
-        secteur = SECTEURS.get(service, "")
-        if not secteur:
+        secteur = SECTEURS.get(service, "Autre")  # service absent de la table : classé « Autre » et signalé
+        if service not in SECTEURS:
             anomalies.append("secteur_inconnu")
         remarque = r["Remarque"].strip()
         if "à vérifier" in remarque:
@@ -134,7 +134,7 @@ def main():
         sortie.append({
             "id": i, "code_departement": code, "departement": nom_dep, "code_region": reg,
             "region": REGIONS.get(reg, ""), "commune": commune, "service": service, "secteur": secteur,
-            "statut": r["Statut"].strip(), "mobilisation_reperee": "oui" if r["Mobilisation repérée"].strip() == "Oui" else "non",
+            "statut": r["Statut"].strip(), "mobilisation_reperee": "oui" if r.get("Mobilisation repérée", "").strip() == "Oui" else "non",
             "nb_articles": nb, "premier_article": d0, "dernier_article": d1,
             "titre_dernier_article": r["Titre du dernier article"].strip(), "lien": lien, "source": r["Source"].strip(),
             "remarque": remarque, "structure": STRUCTURES.get(remarque, ""),
