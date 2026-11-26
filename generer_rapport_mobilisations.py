@@ -331,13 +331,14 @@ s_st = section("0", "Où en sont-elles", f"{n(f_actee)} fermetures actées ou an
   {limite(f"statut attribué d'après les articles, à la date du dernier article : la situation a pu évoluer depuis. Pour {n(C['issue_signalee'])} situations, la source note que la fermeture a été évitée, repoussée ou démentie (remarque affichée dans la liste).")}""")
 
 top = list(SE.items())
+sv = list(C['par_service'].items())  # services du plus au moins cité
 g_se = barres_h(top, n, "Situations relevées par secteur")
-s_se = section("0", "Quels services", f"Santé, La Poste et école : {part(sum(v for _, v in top[:3]))} des situations relevées", g_se, f"""
+s_se = section("0", "Quels services", f"{top[0][0]}, {top[1][0]} et {top[2][0]} : {part(sum(v for _, v in top[:3]))} des situations relevées", g_se, f"""
   <p class="take">{top[0][0]} ({n(top[0][1])}), {top[1][0]} ({n(top[1][1])}) et {top[2][0].lower()} ({n(top[2][1])}) rassemblent <strong>{part(sum(v for _, v in top[:3]))}</strong> des situations.</p>
-  <p>Le service le plus cité est le bureau de poste ({n(C['par_service']['Bureau de poste'])} situations), devant l'école ({n(C['par_service']['École'])}) et l'hôpital ({n(C['par_service']['Hôpital'])}).</p>
+  <p>Le service le plus cité est « {sv[0][0]} » ({n(sv[0][1])} situations), devant « {sv[1][0]} » ({n(sv[1][1])}) et « {sv[2][0]} » ({n(sv[2][1])}).</p>
   {limite("regroupement en secteurs fait par le projet à partir du service indiqué par la source (table explicite dans nettoyer_mobilisations.py) ; une situation peut concerner plusieurs établissements (par exemple une liste de bureaux de poste).")}""")
 
-lect = lecture("Ces situations ne mesurent pas le nombre de fermetures en France : elles montrent où des habitants, des élus ou des personnels se sont élevés publiquement contre la perte d'un service de proximité, et où la presse locale l'a rapporté. Les secteurs les plus cités, santé, La Poste et école, sont aussi ceux dont les autres pages de ce site mesurent le recul.")
+lect = lecture("Ces situations ne mesurent pas le nombre de fermetures en France : elles montrent où des habitants, des élus ou des personnels se sont élevés publiquement contre la perte d'un service de proximité, et où la presse locale l'a rapporté. " + (" Santé, La Poste et école, les secteurs les plus cités, sont aussi ceux dont les autres pages de ce site mesurent le recul." if {s for s, _ in top[:3]} == {"Santé", "La Poste", "Éducation"} else ""))
 
 # Tableau « Votre département »
 lignes_tab = "".join(
@@ -381,6 +382,7 @@ tableau = f"""
 </script>"""
 
 ligne_np = (f"""    <tr><td>Structures non publiques</td><td>{n(NP['total'])} situations signalées par la source comme privées ({n(NP.get('privee', 0))}) ou associatives ({n(NP.get('associative', 0))})</td><td>Exclues des chiffres ; consultables sur la carte en cochant la case prévue</td></tr>""" if NP["total"] else "")  # sans objet quand la source ne signale aucune structure non publique
+ligne_doublon = (f"""    <tr><td>Doublons</td><td>{n(C['doublon_possible'])} situation(s) signalée(s) par la source comme doublon possible d'une autre</td><td>Comptées une fois chacune : le total peut être surestimé d'autant</td></tr>""" if C["doublon_possible"] else "")
 fiab = f"""
 <section id="fiabilite">
   <h3>0 · Fiabilité</h3>
@@ -391,6 +393,7 @@ fiab = f"""
     <tr><td>Unité</td><td>Une situation = une commune et un service, rapportés dans au moins un article ; une ligne peut concerner plusieurs établissements</td><td>Ne mesure pas un nombre d'établissements fermés</td></tr>
     <tr><td>Statut</td><td>Attribué d'après les articles, à la date du dernier article ; {n(C['issue_signalee'])} situations avec fermeture évitée, repoussée ou démentie selon la source</td><td>La situation a pu évoluer ; remarque affichée dans la liste</td></tr>
 {ligne_np}
+{ligne_doublon}
     <tr><td>Communes</td><td>{n(C['commune_a_verifier'])} situations dont la commune est à vérifier selon la source ; {n(C['commune_non_localisee'])} sans commune précise ; {n(C['commune_rapprochee'])} rapprochée d'une commune officielle (agglomération de Saint-Étienne placée à Saint-Étienne)</td><td>Points placés au centre de la commune ; sans commune précise, au centre du département (marqueur creux) ; remarques affichées dans la liste</td></tr>
     <tr><td>Secteurs</td><td>Regroupement des services fait par le projet (table explicite dans le script)</td><td>Le service d'origine reste affiché pour chaque situation</td></tr>
   </table></div>

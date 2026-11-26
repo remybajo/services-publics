@@ -30,7 +30,8 @@ REGIONS = {
 }
 
 # Communes de la source à rapprocher d'une commune officielle (libellé de la source -> nom officiel), signalées en anomalie
-COMMUNES_CORRIGEES = {"Saint-Étienne (agglomération)": "Saint-Étienne"}
+COMMUNES_CORRIGEES = {"Saint-Étienne (agglomération)": "Saint-Étienne", "Montluçon (ou environs)": "Montluçon",
+                      "Trouy (+ 2 autres)": "Trouy"}
 
 # Secteurs : regroupement des services concernés (libellé de la source -> secteur)
 SECTEURS = {
@@ -49,23 +50,21 @@ SECTEURS = {
     "Services municipaux": "Administration et justice",
     "Crèche": "Petite enfance et social", "Centre social": "Petite enfance et social",
     "Piscine": "Culture et sport", "Médiathèque": "Culture et sport", "École de musique": "Culture et sport",
+    "Cinéma": "Culture et sport", "Opéra": "Culture et sport",
+    "Centre d'encaissement des chèques": "Administration et justice",
 }
 
-# Structures signalées comme non publiques dans la remarque de la source (remarque -> statut juridique)
-STRUCTURES = {
-    "Structure privée (cabinet médical)": "privee", "Structure privée (pharmacie)": "privee",
-    "Établissement privé (clinique Pasteur)": "privee", "Hôpital privé": "privee",
-    "Établissement privé (Ramsay)": "privee", "Établissement privé (polyclinique Navarre)": "privee",
-    "Établissement privé (polyclinique)": "privee", "École privée hors contrat": "privee", "École privée": "privee",
-    "Centre de santé associatif": "associative", "Structure associative (Adapei)": "associative",
-}
-
-# Remarques indiquant que la fermeture a été évitée, repoussée ou démentie (affichées à côté de la situation)
-ISSUES = {
-    "Fermeture évitée", "Fermeture du samedi finalement évitée", "Fermeture repoussée", "Sursis d'un an",
-    "Maintien provisoire", "Rallonge budgétaire obtenue", "Investissement de la Région obtenu",
-    "Fermeture démentie par la mairie",
-}
+# Remarques de la source : motifs explicites (les remarques peuvent combiner plusieurs mentions séparées par « ; »)
+# Structures signalées comme non publiques (motif -> statut juridique)
+STRUCTURES = [
+    (r"Structure privée|Établissement privé|Hôpital privé|École privée", "privee"),
+    (r"Structure associative|Centre de santé associatif", "associative"),
+]
+# Fermeture évitée, repoussée, démentie ou abandonnée, ou moyens obtenus (issue affichée à côté de la situation)
+ISSUES = (r"[Ff]ermeture (?:du samedi finalement )?évitée|[Ff]ermeture repoussée|[Ff]ermeture démentie|[Ff]ermeture écartée"
+          r"|fermeture [^;]*abandonné|[Ss]ursis d'un an|[Mm]aintien provisoire|[Rr]allonge budgétaire obtenue|[Ii]nvestissement [^;]*obtenu")
+# Commune incertaine selon la source
+COMMUNE_INCERTAINE = r"[Cc]ommune[^;]*(?:à vérifier|à confirmer|à préciser)"
 
 COLONNES = ["id", "code_departement", "departement", "code_region", "region", "commune", "service", "secteur",
             "statut", "mobilisation_reperee", "nb_articles", "premier_article", "dernier_article",
@@ -105,7 +104,9 @@ def main():
         if service not in SECTEURS:
             anomalies.append("secteur_inconnu")
         remarque = r["Remarque"].strip()
-        if "à vérifier" in remarque:
+        if "doublon possible" in remarque.lower():
+            anomalies.append("doublon_possible")
+        if re.search(COMMUNE_INCERTAINE, remarque):
             anomalies.append("commune_a_verifier")
         commune = r["Commune"].strip()
         if commune in COMMUNES_CORRIGEES:
@@ -137,8 +138,8 @@ def main():
             "statut": r["Statut"].strip(), "mobilisation_reperee": "oui" if r.get("Mobilisation repérée", "").strip() == "Oui" else "non",
             "nb_articles": nb, "premier_article": d0, "dernier_article": d1,
             "titre_dernier_article": r["Titre du dernier article"].strip(), "lien": lien, "source": r["Source"].strip(),
-            "remarque": remarque, "structure": STRUCTURES.get(remarque, ""),
-            "issue_signalee": "oui" if remarque in ISSUES else "non",
+            "remarque": remarque, "structure": next((v for motif, v in STRUCTURES if re.search(motif, remarque)), ""),
+            "issue_signalee": "oui" if re.search(ISSUES, remarque) else "non",
             "code_commune": lieu["code"] if lieu else "",
             "longitude": lieu["centre"]["coordinates"][0] if lieu else "",
             "latitude": lieu["centre"]["coordinates"][1] if lieu else "", "anomalies": ";".join(anomalies),

@@ -87,11 +87,27 @@ def controler(lignes):
 
 
 def comparer(anciennes, nouvelles):
-    a = {cle(r): r for r in anciennes}
-    n = {cle(r): r for r in nouvelles}
-    ajout = [n[k] for k in n if k not in a]
-    retrait = [a[k] for k in a if k not in n]
-    modif = [(a[k], n[k]) for k in n if k in a and a[k] != n[k]]
+    """Rapproche chaque lutte de l'export précédent : d'abord par lien d'article, puis par département + commune + service
+    (une lutte dont l'article a changé est « modifiée », pas « retirée » puis « ajoutée »)."""
+    def ident(r):
+        return (r["Département"].strip(), r["Commune"].strip(), r["Service concerné"].strip())
+    libres = list(range(len(anciennes)))  # anciennes lignes pas encore rapprochées
+    paires, restantes = {}, []
+    for passe, cle_ in enumerate((lambda r: r["Lien"].strip(), ident)):
+        index = {}
+        for k in libres:
+            if cle_(anciennes[k]):
+                index.setdefault(cle_(anciennes[k]), k)
+        for j, r in enumerate(nouvelles):
+            if j in paires or not cle_(r):
+                continue
+            k = index.pop(cle_(r), None)
+            if k is not None:
+                paires[j] = k
+        libres = [k for k in libres if k not in paires.values()]
+    ajout = [r for j, r in enumerate(nouvelles) if j not in paires]
+    retrait = [anciennes[k] for k in libres]
+    modif = [(anciennes[k], nouvelles[j]) for j, k in sorted(paires.items()) if anciennes[k] != nouvelles[j]]
     return ajout, retrait, modif
 
 

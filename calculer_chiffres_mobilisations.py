@@ -58,6 +58,7 @@ def main():
         "issue_signalee": sum(x["issue_signalee"] == "oui" for x in p),
         "commune_a_verifier": sum("commune_a_verifier" in x["anomalies"] for x in p),
         "commune_non_localisee": sum("commune_non_localisee" in x["anomalies"] for x in p),
+        "doublon_possible": sum("doublon_possible" in x["anomalies"] for x in p),
         "commune_rapprochee": sum("commune_rapprochee" in x["anomalies"] for x in p),
         "mobilisation_par_statut": {s: sum(x["statut"] == s and x["mobilisation_reperee"] == "oui" for x in p) for s in STATUTS},
         "par_departement": dict(sorted(par_dep.items())),
