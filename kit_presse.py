@@ -20,6 +20,8 @@ DATE_MISE_A_JOUR = "15 novembre 2026"
 
 # Jeux de données : (thème, producteur, titre, lien direct, licence, date de téléchargement)
 SOURCES = [
+    ("Mobilisations", "Voix Locales", "Luttes locales contre les fermetures (veille de la presse locale, un lien par article)",
+     "donnees/mobilisations_situations.csv", "À_CONFIRMER", "26 novembre 2026"),
     ("Santé", "DREES", "Évolution du nombre de lits et de places au 31 décembre depuis 2013",
      "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/graphique-1-evolution-du-nombre-de-lits-et-de-places-au-31-decembre-depuis-fin-2013/", "non renseignée par le producteur", "20 octobre 2026"),
     ("Santé", "DREES", "Base ARES, agrégats régionaux sur les établissements de santé",
@@ -57,6 +59,7 @@ SOURCES = [
     ("Comparaisons", "Insee", "Estimations localisées de population par département et âge", "https://catalogue-donnees.insee.fr/fr/catalogue/recherche/DS_ESTIMATION_POPULATION", "Licence Ouverte", "15 novembre 2026"),
     ("Comparaisons", "OCDE", "Évolution des salaires statutaires des enseignants depuis 2000", "https://data-explorer.oecd.org/", "CC BY 4.0", "15 novembre 2026"),
     ("Comparaisons", "Eurostat", "Élèves par enseignant (educ_uoe_perp04)", "https://ec.europa.eu/eurostat/databrowser/view/educ_uoe_perp04/default/table", "CC BY 4.0", "15 novembre 2026"),
+    ("Cartes", "Etalab", "API Découpage administratif : communes et leur point central", "https://geo.api.gouv.fr/decoupage-administratif/communes", "Licence Ouverte", "26 novembre 2026"),
     ("Cartes", "Etalab", "Contours administratifs 2024 des départements", "https://etalab-datasets.geo.data.gouv.fr/contours-administratifs/2024/", "Licence Ouverte", "14 novembre 2026"),
 ]
 
@@ -226,7 +229,7 @@ def page_methode(tete, menu):
   <h2>Reproduire les calculs</h2>
   <p>Le code est public. Avec Python 3 et sans autre dépendance, après avoir placé les fichiers sources dans <code>donnees_brutes/</code> :</p>
   <p class="citer">python3 nettoyer_sante.py &amp;&amp; python3 calculer_chiffres_sante.py &amp;&amp; python3 generer_rapport_sante.py</p>
-  <p>Même enchaînement pour <code>transports</code>, <code>poste</code>, <code>logement</code> et <code>education</code>, puis <code>calculer_chiffres_comparaisons.py</code>, <code>calculer_chiffres_territoires.py</code>, <code>generer_rapport_territoires.py</code> et <code>assembler_site.py</code>.</p>
+  <p>Même enchaînement pour <code>mobilisations</code>, <code>transports</code>, <code>poste</code>, <code>logement</code> et <code>education</code>, puis <code>calculer_chiffres_comparaisons.py</code>, <code>calculer_chiffres_territoires.py</code>, <code>generer_rapport_territoires.py</code> et <code>assembler_site.py</code>.</p>
 </section>
 <section id="sources">
   <h2>Sources</h2>

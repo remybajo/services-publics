@@ -1,0 +1,155 @@
+"""Nettoie le relevé des luttes locales contre les fermetures de services publics (veille de presse locale).
+
+Source : donnees_brutes/mobilisations/luttes_locales.csv (export du tableau « Luttes locales contre les fermetures »,
+une ligne = une situation locale : une commune, un service, au moins un article de presse). L'export n'est jamais modifié.
+Sortie : donnees_propres/mobilisations/mobilisations_propre.csv (même grain que la source, une ligne par situation).
+Corrections uniquement par tables explicites (EDR-008) ; problèmes signalés dans la colonne anomalies, aucune ligne
+supprimée (EDR-007). Les lignes antérieures au 1er septembre 2026 sont gardées et marquées, puis exclues du calcul.
+Usage : python3 nettoyer_mobilisations.py [chemin_source]
+"""
+import csv
+import json
+import os
+import re
+import sys
+import unicodedata
+
+SRC = sys.argv[1] if len(sys.argv) > 1 else "donnees_brutes/mobilisations/luttes_locales.csv"
+SORTIE = "donnees_propres/mobilisations/mobilisations_propre.csv"
+FOND = "donnees_brutes/cartes/departements-1000m.geojson"  # code, nom et région de chaque département (Etalab)
+COMMUNES = "donnees_brutes/mobilisations/communes_geo_api.json"  # communes et point central (geo.api.gouv.fr, Licence Ouverte)
+DATE_DEBUT = "2026-09-01"
+
+# Régions : code officiel géographique de l'Insee (régions en vigueur depuis 2016)
+REGIONS = {
+    "01": "Guadeloupe", "02": "Martinique", "03": "Guyane", "04": "La Réunion", "06": "Mayotte",
+    "11": "Île-de-France", "24": "Centre-Val de Loire", "27": "Bourgogne-Franche-Comté", "28": "Normandie",
+    "32": "Hauts-de-France", "44": "Grand Est", "52": "Pays de la Loire", "53": "Bretagne",
+    "75": "Nouvelle-Aquitaine", "76": "Occitanie", "84": "Auvergne-Rhône-Alpes",
+    "93": "Provence-Alpes-Côte d'Azur", "94": "Corse",
+}
+
+# Communes de la source à rapprocher d'une commune officielle (libellé de la source -> nom officiel), signalées en anomalie
+COMMUNES_CORRIGEES = {"Saint-Étienne (agglomération)": "Saint-Étienne"}
+
+# Secteurs : regroupement des services concernés (libellé de la source -> secteur)
+SECTEURS = {
+    "Hôpital": "Santé", "Urgences": "Santé", "Maternité": "Santé", "Service hospitalier": "Santé",
+    "Centre / cabinet médical": "Santé", "Pharmacie": "Santé", "Samu": "Santé", "Smur": "Santé",
+    "Laboratoire": "Santé", "Ehpad": "Santé",
+    "École": "Éducation", "Collège": "Éducation", "Lycée": "Éducation", "Fermeture de classe": "Éducation",
+    "École (AESH)": "Éducation", "Collège (AESH)": "Éducation", "École (Atsem)": "Éducation",
+    "Cantine": "Éducation", "Périscolaire": "Éducation",
+    "Bureau de poste": "La Poste", "Plateforme postale": "La Poste", "Centre de tri postal": "La Poste",
+    "Ligne ferroviaire": "Transports", "Guichet SNCF": "Transports", "Desserte TGV": "Transports",
+    "Arrêt de bus": "Transports", "Agence de transport": "Transports",
+    "Centre de secours": "Secours et sécurité", "Commissariat": "Secours et sécurité",
+    "Centre des finances publiques": "Administration et justice", "Préfecture": "Administration et justice",
+    "Tribunal": "Administration et justice", "Services publics": "Administration et justice",
+    "Services municipaux": "Administration et justice",
+    "Crèche": "Petite enfance et social", "Centre social": "Petite enfance et social",
+    "Piscine": "Culture et sport", "Médiathèque": "Culture et sport", "École de musique": "Culture et sport",
+}
+
+# Structures signalées comme non publiques dans la remarque de la source (remarque -> statut juridique)
+STRUCTURES = {
+    "Structure privée (cabinet médical)": "privee", "Structure privée (pharmacie)": "privee",
+    "Établissement privé (clinique Pasteur)": "privee", "Hôpital privé": "privee",
+    "Établissement privé (Ramsay)": "privee", "Établissement privé (polyclinique Navarre)": "privee",
+    "Établissement privé (polyclinique)": "privee", "École privée hors contrat": "privee", "École privée": "privee",
+    "Centre de santé associatif": "associative", "Structure associative (Adapei)": "associative",
+}
+
+# Remarques indiquant que la fermeture a été évitée, repoussée ou démentie (affichées à côté de la situation)
+ISSUES = {
+    "Fermeture évitée", "Fermeture du samedi finalement évitée", "Fermeture repoussée", "Sursis d'un an",
+    "Maintien provisoire", "Rallonge budgétaire obtenue", "Investissement de la Région obtenu",
+    "Fermeture démentie par la mairie",
+}
+
+COLONNES = ["id", "code_departement", "departement", "code_region", "region", "commune", "service", "secteur",
+            "statut", "mobilisation_reperee", "nb_articles", "premier_article", "dernier_article",
+            "titre_dernier_article", "lien", "source", "remarque", "structure", "issue_signalee",
+            "code_commune", "longitude", "latitude", "anomalies"]
+
+
+def date_iso(v):
+    """« 10/11/2026 » -> « 2026-11-10 » ; chaîne vide si invalide."""
+    m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", v.strip())
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else ""
+
+
+def cle(nom):
+    """Nom de commune comparable : minuscules, sans accents, tirets et apostrophes en espaces, « St » = « Saint »."""
+    s = "".join(c for c in unicodedata.normalize("NFD", nom.lower()) if unicodedata.category(c) != "Mn")
+    s = re.sub(r"[-'’ ]+", " ", s).strip()
+    return re.sub(r"\bste\b", "sainte", re.sub(r"\bst\b", "saint", s))
+
+
+def main():
+    deps = {f["properties"]["nom"]: (f["properties"]["code"], f["properties"]["region"])
+            for f in json.load(open(FOND, encoding="utf-8"))["features"]}
+    index = {}
+    for c in json.load(open(COMMUNES, encoding="utf-8")):
+        index.setdefault((c["codeDepartement"], cle(c["nom"])), []).append(c)
+    lignes = list(csv.DictReader(open(SRC, encoding="utf-8-sig")))
+    sortie, nb_anom = [], 0
+    for i, r in enumerate(lignes, 1):
+        anomalies = []
+        nom_dep = r["Département"].strip()
+        code, reg = deps.get(nom_dep, ("", ""))
+        if not code:
+            anomalies.append("departement_inconnu")
+        service = r["Service concerné"].strip()
+        secteur = SECTEURS.get(service, "")
+        if not secteur:
+            anomalies.append("secteur_inconnu")
+        remarque = r["Remarque"].strip()
+        if "à vérifier" in remarque:
+            anomalies.append("commune_a_verifier")
+        commune = r["Commune"].strip()
+        if commune in COMMUNES_CORRIGEES:
+            anomalies.append("commune_rapprochee")
+        trouvees = index.get((code, cle(COMMUNES_CORRIGEES.get(commune, commune))), [])
+        if len(trouvees) != 1:  # commune absente, imprécise ou homonyme dans le département : non placée
+            anomalies.append("commune_non_localisee")
+        lieu = trouvees[0] if len(trouvees) == 1 else None
+        d0, d1 = date_iso(r["Premier article"]), date_iso(r["Dernier article"])
+        if not d0 or not d1:
+            anomalies.append("date_invalide")
+        elif d0 > d1:
+            anomalies.append("dates_inversees")
+        if d1 and d1 < DATE_DEBUT:
+            anomalies.append("avant_periode")
+        lien = r["Lien"].strip()
+        if not lien.startswith("http"):
+            anomalies.append("lien_manquant")
+        nb = r["Articles"].strip()
+        if not nb.isdigit():
+            anomalies.append("nb_articles_invalide")
+            nb = ""
+        if not r["Statut"].strip():
+            anomalies.append("statut_manquant")
+        nb_anom += bool(anomalies)
+        sortie.append({
+            "id": i, "code_departement": code, "departement": nom_dep, "code_region": reg,
+            "region": REGIONS.get(reg, ""), "commune": commune, "service": service, "secteur": secteur,
+            "statut": r["Statut"].strip(), "mobilisation_reperee": "oui" if r["Mobilisation repérée"].strip() == "Oui" else "non",
+            "nb_articles": nb, "premier_article": d0, "dernier_article": d1,
+            "titre_dernier_article": r["Titre du dernier article"].strip(), "lien": lien, "source": r["Source"].strip(),
+            "remarque": remarque, "structure": STRUCTURES.get(remarque, ""),
+            "issue_signalee": "oui" if remarque in ISSUES else "non",
+            "code_commune": lieu["code"] if lieu else "",
+            "longitude": lieu["centre"]["coordinates"][0] if lieu else "",
+            "latitude": lieu["centre"]["coordinates"][1] if lieu else "", "anomalies": ";".join(anomalies),
+        })
+    os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
+    with open(SORTIE, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=COLONNES)
+        w.writeheader()
+        w.writerows(sortie)
+    print(f"{SORTIE} : {len(sortie)} lignes, dont {nb_anom} avec anomalie ({100 * nb_anom / len(sortie):.1f} %)")
+
+
+if __name__ == "__main__":
+    main()

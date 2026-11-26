@@ -14,6 +14,7 @@ import kit_presse as K  # noqa: E402
 SORTIE = "site_services_publics"
 # Ordre du menu : (fichier publié, rapport source, libellé du menu)
 PAGES = [
+    ("mobilisations.html", "rapports/rapport_mobilisations.html", "Mobilisations depuis le 1er septembre"),
     ("sante.html", "rapports/rapport_sante.html", "Santé"),
     ("transports.html", "rapports/rapport_transports.html", "Transports"),
     ("poste.html", "rapports/rapport_poste.html", "La Poste"),
@@ -78,16 +79,20 @@ def main():
                       f'<strong>{texte(r"<h1>(.*?)</h1>", html)}</strong>'
                       f'<span>{texte(r"<header>\s*<div class=.eyebrow.>(.*?)</div>", html)}</span></a>')
         print(f"{fichier} <- {source}")
-    # Page d'accueil : en-tête et styles du premier rapport, titre et contenu propres
-    modele = open(PAGES[0][1], encoding="utf-8").read()
+    # Liste complète des situations de la page Mobilisations (même contenu que la liste filtrable de la page)
+    with open("donnees_propres/mobilisations/mobilisations_propre.csv", encoding="utf-8-sig") as src, \
+            open(os.path.join(SORTIE, "donnees", "mobilisations_situations.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        f.write(src.read())
+    # Page d'accueil : en-tête et styles du rapport santé, titre et contenu propres
+    modele = open("rapports/rapport_sante.html", encoding="utf-8").read()
     tete = modele[:modele.index("</head>")]
     tete = re.sub(r"<title>.*?</title>", "<title>Services publics</title>", tete)
     tete_site = tete + K.STYLE_PIED + "\n"
-    accueil = (tete + K.meta_partage("index.html", "Services publics : ce que disent les chiffres publics", "Santé, transports, La Poste, logement, éducation : six rapports chiffrés à partir de données publiques, avec cartes par département.") + "\n" + STYLE_MENU + K.STYLE_PIED + "\n</head>\n<body>\n<div class=\"wrap\">" + menu("index.html") + """
+    accueil = (tete + K.meta_partage("index.html", "Services publics : ce que disent les chiffres publics", "Les mobilisations locales depuis le 1er septembre, puis santé, transports, La Poste, logement, éducation : rapports chiffrés à partir de données publiques, avec cartes par département.") + "\n" + STYLE_MENU + K.STYLE_PIED + "\n</head>\n<body>\n<div class=\"wrap\">" + menu("index.html") + """
 <header>
   <div class="eyebrow">Services publics · données publiques</div>
   <h1>Services publics : ce que disent les chiffres publics</h1>
-  <p class="lead">Santé, transports, La Poste, logement, éducation, et leur croisement par département : six rapports construits uniquement à partir de données publiques. Chaque chiffre peut être recalculé ou vérifié à la source, et chaque graphique est accompagné de ses limites.</p>
+  <p class="lead">Les luttes locales contre les fermetures relevées dans la presse depuis le 1er septembre, avec un lien vers chaque article ; puis santé, transports, La Poste, logement, éducation et leur croisement par département : six rapports construits uniquement à partir de données publiques. Chaque chiffre peut être recalculé ou vérifié à la source, et chaque graphique est accompagné de ses limites.</p>
 </header>
 <section>
   <div class="cartes">""" + "".join(cartes) + """</div>

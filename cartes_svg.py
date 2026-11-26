@@ -43,8 +43,11 @@ def _anneaux(geom):
     return [a for p in polys for a in p]
 
 
-def _projeter(anneaux_par_code, x0, y0, larg, haut):
-    """Projection plane simple (longitude corrigée par le cosinus de la latitude moyenne), ajustée dans un rectangle."""
+def _transformation(anneaux_par_code, x0, y0, larg, haut):
+    """Projection plane simple (longitude corrigée par le cosinus de la latitude moyenne), ajustée dans un rectangle.
+
+    Renvoie la fonction (lon, lat) -> (x, y) de la zone.
+    """
     pts = [pt for an in anneaux_par_code.values() for a in an for pt in a]
     lon0, lon1 = min(p[0] for p in pts), max(p[0] for p in pts)
     lat0, lat1 = min(p[1] for p in pts), max(p[1] for p in pts)
@@ -52,8 +55,22 @@ def _projeter(anneaux_par_code, x0, y0, larg, haut):
     e = min(larg / ((lon1 - lon0) * k), haut / (lat1 - lat0))
     dx = x0 + (larg - (lon1 - lon0) * k * e) / 2
     dy = y0 + (haut - (lat1 - lat0) * e) / 2
-    return {code: "".join("M" + "L".join(f"{dx + (lon - lon0) * k * e:.1f} {dy + (lat1 - lat) * e:.1f}" for lon, lat in a) + "Z"
-                          for a in an) for code, an in anneaux_par_code.items()}
+    return lambda lon, lat: (dx + (lon - lon0) * k * e, dy + (lat1 - lat) * e)
+
+
+def _projeter(anneaux_par_code, x0, y0, larg, haut, zone=None):
+    """Tracés SVG des départements dans le rectangle ; zone (nom) mémorise la transformation pour projeter_point()."""
+    f = _transformation(anneaux_par_code, x0, y0, larg, haut)
+    if zone:
+        _cache.setdefault("zones", {})[zone] = f
+    return {code: "".join("M" + "L".join("%.1f %.1f" % f(lon, lat) for lon, lat in a) + "Z" for a in an)
+            for code, an in anneaux_par_code.items()}
+
+
+def projeter_point(code_departement, lon, lat):
+    """Position (x, y) d'un point sur la carte : métropole, ou encadré du département d'outre-mer."""
+    _fond()
+    return _cache["zones"][code_departement if code_departement in DROM else "metropole"](lon, lat)
 
 
 def _fond():
@@ -62,11 +79,11 @@ def _fond():
         geo = {f["properties"]["code"]: (f["properties"]["nom"], _anneaux(f["geometry"]))
                for f in json.load(open(FOND, encoding="utf-8"))["features"]}
         metro = {c: an for c, (_, an) in geo.items() if len(c) == 2}
-        traces = [(c, d, "") for c, d in _projeter(metro, 100, 8, 500, 504).items()]
+        traces = [(c, d, "") for c, d in _projeter(metro, 100, 8, 500, 504, "metropole").items()]
         cadres = []
         for i, (c, lib) in enumerate(DROM.items()):
             y = 8 + i * 100
-            traces += [(c, d, "") for c, d in _projeter({c: geo[c][1]}, 8, y + 4, 70, 66).items()]
+            traces += [(c, d, "") for c, d in _projeter({c: geo[c][1]}, 8, y + 4, 70, 66, c).items()]
             cadres.append((4, y, 78, 88, lib))
         traces += [(c, d, " zoom") for c, d in _projeter({c: metro[c] for c in PETITE_COURONNE}, 586, 12, 66, 56).items()]
         cadres.append((582, 8, 74, 78, "Petite couronne"))

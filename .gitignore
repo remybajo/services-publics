@@ -15,3 +15,6 @@ __pycache__/
 # Notes de travail (conservées en local, hors dépôt)
 CLAUDE.md
 .claude/
+
+# Tableaux téléchargeables du site (liés depuis les pages)
+!site_services_publics/donnees/*.csv

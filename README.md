@@ -2,7 +2,7 @@
 
 Rapports chiffrés sur l'état des services publics en France, construits uniquement à partir de données publiques ouvertes : santé, transports, La Poste, logement, éducation, et leur croisement par département.
 
-Le site (`site_services_publics/`) réunit les six rapports, avec des cartes interactives par département. Chaque chiffre peut être recalculé à partir des scripts de ce dépôt ; chaque graphique est accompagné de ses limites.
+Le site (`site_services_publics/`) s'ouvre sur la carte des mobilisations locales contre les fermetures depuis le 1er septembre 2026 (veille de la presse locale, un lien par article), puis réunit les six rapports, avec des cartes interactives par département. Chaque chiffre peut être recalculé à partir des scripts de ce dépôt ; chaque graphique est accompagné de ses limites.
 
 ## Organisation
 
@@ -22,13 +22,13 @@ python3 nettoyer_sante.py && python3 calculer_chiffres_sante.py && python3 gener
 python3 assembler_site.py
 ```
 
-(même enchaînement pour `transports`, `poste`, `logement`, `education` ; `calculer_chiffres_comparaisons.py` rapporte ensuite les services à la population et les compare à l'Europe et à l'OCDE, avant la génération des rapports ; `calculer_chiffres_territoires.py` et `generer_rapport_territoires.py` croisent les cinq thèmes.)
+(même enchaînement pour `mobilisations`, `transports`, `poste`, `logement`, `education` ; `calculer_chiffres_comparaisons.py` rapporte ensuite les services à la population et les compare à l'Europe et à l'OCDE, avant la génération des rapports ; `calculer_chiffres_territoires.py` et `generer_rapport_territoires.py` croisent les cinq thèmes.)
 
 ## Données et méthode
 
 Les données ne sont pas versionnées dans ce dépôt (plusieurs centaines de Mo) : elles se retéléchargent depuis leurs producteurs et se placent dans `donnees_brutes/<thème>/`. La liste complète des jeux de données, avec lien direct, licence et date de téléchargement, figure sur la page « Méthode et sources » du site (`site_services_publics/methode.html`, générée à partir de `kit_presse.py`).
 
-Producteurs : DREES (santé) ; Autorité de régulation des transports et SNCF (transports) ; Insee et La Poste (réseau postal) ; SDES, ministère chargé du logement et Cnaf (logement) ; DEPP et SIES (éducation) ; Insee, OCDE et Eurostat (comparaisons) ; Etalab (fond de carte, inclus dans `donnees_brutes/cartes/`). Licences : Licence Ouverte pour la plupart ; ODbL pour les données SNCF et une partie des données de La Poste ; CC BY 4.0 pour l'OCDE et Eurostat.
+Producteurs : Voix Locales, relevé « Luttes locales contre les fermetures » issu de la presse locale (mobilisations, licence de réutilisation à confirmer) ; DREES (santé) ; Autorité de régulation des transports et SNCF (transports) ; Insee et La Poste (réseau postal) ; SDES, ministère chargé du logement et Cnaf (logement) ; DEPP et SIES (éducation) ; Insee, OCDE et Eurostat (comparaisons) ; Etalab (fond de carte, inclus dans `donnees_brutes/cartes/`). Licences : Licence Ouverte pour la plupart ; ODbL pour les données SNCF et une partie des données de La Poste ; CC BY 4.0 pour l'OCDE et Eurostat.
 
 Textes et graphiques du site : licence CC BY 4.0. Auteur : Rémy Bajolet.
 
@@ -42,5 +42,7 @@ Les principales :
 - chaque chiffre est vérifié de façon indépendante avant publication.
 
 ## État
+
+La page des mobilisations (ajoutée le 26 novembre 2026) n'a pas encore été vérifiée de façon indépendante.
 
 Les six rapports (santé, transports, La Poste, logement, éducation, territoires) ont été vérifiés chiffre par chiffre de façon indépendante, cartes et comparaisons comprises (version du 15 novembre 2026). Ils ne retiennent que les analyses qui montrent un recul des services publics ; le contexte nécessaire à la lecture de chaque chiffre est conservé à côté de lui.
