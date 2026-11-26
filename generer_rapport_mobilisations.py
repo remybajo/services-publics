@@ -96,7 +96,7 @@ explorateur = f"""
     <fieldset><legend>Secteurs</legend><div class="puces" id="f-secteurs"></div></fieldset>
     <fieldset><legend>Statuts</legend><div class="puces" id="f-statuts"></div></fieldset>
     <div class="cases">
-      <label><input type="checkbox" id="f-prive"> Inclure les {NP['total']} structures signalées comme privées ou associatives</label>
+      <label{"" if NP['total'] else " hidden"}><input type="checkbox" id="f-prive"> Inclure les {NP['total']} structures signalées comme privées ou associatives</label>
       <button type="button" id="f-raz">Tout réinitialiser</button>
     </div>
   </div>
@@ -380,6 +380,7 @@ tableau = f"""
 }})();
 </script>"""
 
+ligne_np = (f"""    <tr><td>Structures non publiques</td><td>{n(NP['total'])} situations signalées par la source comme privées ({n(NP.get('privee', 0))}) ou associatives ({n(NP.get('associative', 0))})</td><td>Exclues des chiffres ; consultables sur la carte en cochant la case prévue</td></tr>""" if NP["total"] else "")  # sans objet quand la source ne signale aucune structure non publique
 fiab = f"""
 <section id="fiabilite">
   <h3>0 · Fiabilité</h3>
@@ -389,7 +390,7 @@ fiab = f"""
     <tr><td>Source</td><td>Veille de la presse locale et régionale ({n(C['nb_titres_presse'])} sites de presse, {n(C['nb_articles'])} articles), non exhaustive</td><td>Chiffres minimums ; la carte reflète aussi la couverture des titres de presse selon les territoires</td></tr>
     <tr><td>Unité</td><td>Une situation = une commune et un service, rapportés dans au moins un article ; une ligne peut concerner plusieurs établissements</td><td>Ne mesure pas un nombre d'établissements fermés</td></tr>
     <tr><td>Statut</td><td>Attribué d'après les articles, à la date du dernier article ; {n(C['issue_signalee'])} situations avec fermeture évitée, repoussée ou démentie selon la source</td><td>La situation a pu évoluer ; remarque affichée dans la liste</td></tr>
-    <tr><td>Structures non publiques</td><td>{n(NP['total'])} situations signalées par la source comme privées ({n(NP.get('privee', 0))}) ou associatives ({n(NP.get('associative', 0))})</td><td>Exclues des chiffres ; consultables sur la carte en cochant la case prévue</td></tr>
+{ligne_np}
     <tr><td>Communes</td><td>{n(C['commune_a_verifier'])} situations dont la commune est à vérifier selon la source ; {n(C['commune_non_localisee'])} sans commune précise ; {n(C['commune_rapprochee'])} rapprochée d'une commune officielle (agglomération de Saint-Étienne placée à Saint-Étienne)</td><td>Points placés au centre de la commune ; sans commune précise, au centre du département (marqueur creux) ; remarques affichées dans la liste</td></tr>
     <tr><td>Secteurs</td><td>Regroupement des services fait par le projet (table explicite dans le script)</td><td>Le service d'origine reste affiché pour chaque situation</td></tr>
   </table></div>
