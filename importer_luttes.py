@@ -172,10 +172,13 @@ def main():
         print("\nAperçu : site_services_publics/mobilisations.html. Pour publier, relancer avec --publier.")
         return
     subprocess.run(["git", "add", "--"] + A_PUBLIER, check=True)
-    if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
-        print("\nRien de nouveau à publier.")
+    if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode:
+        subprocess.run(["git", "commit", "-q", "-m", f"Mobilisations : mise à jour du {datetime.date.today().isoformat()}"], check=True)
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], check=True)
+    en_attente = subprocess.run(["git", "rev-list", "--count", "origin/main..HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+    if en_attente == "0":  # ni nouvelle mise à jour, ni commit local en attente
+        print("\nRien de nouveau à publier : GitHub est déjà à jour.")
         return
-    subprocess.run(["git", "commit", "-q", "-m", f"Mobilisations : mise à jour du {datetime.date.today().isoformat()}"], check=True)
     subprocess.run(["git", "push", "-q", "origin", "main"], check=True)
     print("\nPublié sur GitHub (branche main) ; le site se met à jour dans les minutes qui suivent.")
 
