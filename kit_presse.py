@@ -22,6 +22,8 @@ DATE_MISE_A_JOUR = "15 novembre 2026"
 SOURCES = [
     ("Mobilisations", "Voix Locales", "Luttes locales contre les fermetures (veille de la presse locale, un lien par article)",
      "donnees/mobilisations_situations.csv", "À_CONFIRMER", "26 novembre 2026"),
+    ("L'observatoire", "Voix Locales", "Observatoire de la presse, API publique /api/articles (instantané : l'observatoire ne garde qu'une dizaine de jours)",
+     "donnees/observatoire_articles.csv", "À_CONFIRMER", "27 novembre 2026"),
     ("Santé", "DREES", "Évolution du nombre de lits et de places au 31 décembre depuis 2013",
      "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/graphique-1-evolution-du-nombre-de-lits-et-de-places-au-31-decembre-depuis-fin-2013/", "non renseignée par le producteur", "20 octobre 2026"),
     ("Santé", "DREES", "Base ARES, agrégats régionaux sur les établissements de santé",
@@ -229,7 +231,7 @@ def page_methode(tete, menu):
   <h2>Reproduire les calculs</h2>
   <p>Le code est public. Avec Python 3 et sans autre dépendance, après avoir placé les fichiers sources dans <code>donnees_brutes/</code> :</p>
   <p class="citer">python3 nettoyer_sante.py &amp;&amp; python3 calculer_chiffres_sante.py &amp;&amp; python3 generer_rapport_sante.py</p>
-  <p>Même enchaînement pour <code>mobilisations</code>, <code>transports</code>, <code>poste</code>, <code>logement</code> et <code>education</code>, puis <code>calculer_chiffres_comparaisons.py</code>, <code>calculer_chiffres_territoires.py</code>, <code>generer_rapport_territoires.py</code> et <code>assembler_site.py</code>.</p>
+  <p>Même enchaînement pour <code>mobilisations</code>, <code>transports</code>, <code>poste</code>, <code>logement</code> et <code>education</code>, puis <code>calculer_chiffres_comparaisons.py</code>, <code>calculer_chiffres_territoires.py</code>, <code>generer_rapport_territoires.py</code> et <code>assembler_site.py</code>. Pour <code>observatoire</code>, dont la source s'interroge en ligne, le téléchargement vient en premier : <code>telecharger_observatoire.py</code>.</p>
 </section>
 <section id="sources">
   <h2>Sources</h2>

@@ -8,6 +8,7 @@ Le site (`site_services_publics/`) s'ouvre sur la carte des mobilisations locale
 
 | Étape | Fichiers | Rôle |
 |---|---|---|
+| 0. Téléchargement | `telecharger_observatoire.py` | Seul thème dont la source s'interroge en ligne : écrit l'instantané de l'observatoire dans `donnees_brutes/observatoire/` |
 | 1. Nettoyage | `nettoyer_<thème>.py` | Lit les fichiers bruts de `donnees_brutes/<thème>/` et produit des CSV propres dans `donnees_propres/<thème>/` (anomalies signalées, jamais supprimées) |
 | 2. Calcul | `calculer_chiffres_<thème>.py` | Calcule tous les chiffres d'un rapport dans `chiffres_<thème>.json`, chacun avec sa définition |
 | 3. Rédaction | `generer_rapport_<thème>.py` | Produit `rapports/rapport_<thème>.html` à partir du JSON, sans aucun chiffre saisi à la main |
@@ -32,6 +33,21 @@ python3 assembler_site.py
 
 Une commune mal orthographiée reste au centre de son département et est signalée par le script ; un service nouveau est classé « Autre » tant qu'il n'est pas ajouté à la table `SECTEURS` de `nettoyer_mobilisations.py`.
 
+## Mettre à jour l'observatoire
+
+La page « L'observatoire » (`site_services_publics/observatoire.html`, **en pré-production, branche `preprod`**) est un
+instantané de la veille de presse de Voix Locales. Elle n'a pas d'export à déposer : la source s'interroge en ligne.
+
+```bash
+python3 telecharger_observatoire.py && python3 nettoyer_observatoire.py \
+  && python3 calculer_chiffres_observatoire.py && python3 generer_rapport_observatoire.py && python3 assembler_site.py
+```
+
+L'observatoire ne garde qu'un millier d'articles, soit une dizaine de jours : **la page n'est pas un historique**, et
+tout ce qui est plus ancien que l'instantané est perdu pour elle. C'est la page « Mobilisations » qui tient la
+profondeur, depuis le 1er septembre. L'unité comptée ici est un article de presse, jamais un établissement ni une
+fermeture — voir EDR-028.
+
 ## Données et méthode
 
 Les données ne sont pas versionnées dans ce dépôt (plusieurs centaines de Mo) : elles se retéléchargent depuis leurs producteurs et se placent dans `donnees_brutes/<thème>/`. La liste complète des jeux de données, avec lien direct, licence et date de téléchargement, figure sur la page « Méthode et sources » du site (`site_services_publics/methode.html`, générée à partir de `kit_presse.py`).
@@ -50,6 +66,9 @@ Les principales :
 - chaque chiffre est vérifié de façon indépendante avant publication.
 
 ## État
+
+La page « L'observatoire » (ajoutée le 27 novembre 2026) vit **en pré-production, sur la branche `preprod`** : elle
+n'est ni publiée ni vérifiée de façon indépendante.
 
 La page des mobilisations (ajoutée le 26 novembre 2026) n'a pas encore été vérifiée de façon indépendante.
 

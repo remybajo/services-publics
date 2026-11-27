@@ -15,6 +15,7 @@ SORTIE = "site_services_publics"
 # Ordre du menu : (fichier publié, rapport source, libellé du menu)
 PAGES = [
     ("mobilisations.html", "rapports/rapport_mobilisations.html", "Mobilisations depuis le 1er septembre"),
+    ("observatoire.html", "rapports/rapport_observatoire.html", "L'observatoire"),
     ("sante.html", "rapports/rapport_sante.html", "Santé"),
     ("transports.html", "rapports/rapport_transports.html", "Transports"),
     ("poste.html", "rapports/rapport_poste.html", "La Poste"),
@@ -79,10 +80,14 @@ def main():
                       f'<strong>{texte(r"<h1>(.*?)</h1>", html)}</strong>'
                       f'<span>{texte(r"<header>\s*<div class=.eyebrow.>(.*?)</div>", html)}</span></a>')
         print(f"{fichier} <- {source}")
-    # Liste complète des situations de la page Mobilisations (même contenu que la liste filtrable de la page)
-    with open("donnees_propres/mobilisations/mobilisations_propre.csv", encoding="utf-8-sig") as src, \
-            open(os.path.join(SORTIE, "donnees", "mobilisations_situations.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        f.write(src.read())
+    # Listes complètes des deux pages de veille (même contenu que leur liste filtrable)
+    for source, publie in [("donnees_propres/mobilisations/mobilisations_propre.csv", "mobilisations_situations.csv"),
+                           ("donnees_propres/observatoire/observatoire_propre.csv", "observatoire_articles.csv")]:
+        if not os.path.exists(source):  # la page d'un thème peut n'avoir pas encore été produite
+            continue
+        with open(source, encoding="utf-8-sig") as src, \
+                open(os.path.join(SORTIE, "donnees", publie), "w", encoding="utf-8-sig", newline="") as f:
+            f.write(src.read())
     # Page d'accueil : en-tête et styles du rapport santé, titre et contenu propres
     modele = open("rapports/rapport_sante.html", encoding="utf-8").read()
     tete = modele[:modele.index("</head>")]
