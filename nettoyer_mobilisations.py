@@ -33,6 +33,12 @@ REGIONS = {
 COMMUNES_CORRIGEES = {"Saint-Étienne (agglomération)": "Saint-Étienne", "Montluçon (ou environs)": "Montluçon",
                       "Trouy (+ 2 autres)": "Trouy"}
 
+# Situations retirées de la page à la demande de l'utilisateur (identifiant dans le lien de l'article -> motif).
+# Elles restent dans le CSV propre, signalées « exclue », et sont comptées dans la section Fiabilité.
+EXCLUSIONS = {
+    "53802dc6-e4fb-11f1-bd4e-6f30b8f49e21": "Rennes-Châteaubriant, ligne ferroviaire : retirée après relecture (2026-11-27)",
+}
+
 # Secteurs : regroupement des services concernés (libellé de la source -> secteur)
 SECTEURS = {
     "Hôpital": "Santé", "Urgences": "Santé", "Maternité": "Santé", "Service hospitalier": "Santé",
@@ -123,6 +129,8 @@ def main():
         if d1 and d1 < DATE_DEBUT:
             anomalies.append("avant_periode")
         lien = r["Lien"].strip()
+        if any(k in lien for k in EXCLUSIONS):
+            anomalies.append("exclue")
         if not lien.startswith("http"):
             anomalies.append("lien_manquant")
         nb = r["Articles"].strip()

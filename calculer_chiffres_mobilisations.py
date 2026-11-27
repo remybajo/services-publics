@@ -22,7 +22,8 @@ def compter(lignes, cle):
 
 def main():
     toutes = list(csv.DictReader(open(SRC, encoding="utf-8-sig")))
-    periode = [x for x in toutes if x["dernier_article"] and x["dernier_article"] >= DATE_DEBUT]
+    exclues = [x for x in toutes if "exclue" in x["anomalies"].split(";")]  # retirées par la table EXCLUSIONS du nettoyage
+    periode = [x for x in toutes if x["dernier_article"] and x["dernier_article"] >= DATE_DEBUT and x not in exclues]
     hors_public = [x for x in periode if x["structure"]]
     p = [x for x in periode if not x["structure"]]
     inconnus = set(x["statut"] for x in p) - set(STATUTS)
@@ -43,7 +44,8 @@ def main():
         "premier_article_min": min(x["premier_article"] for x in periode),
         "dernier_article_max": max(x["dernier_article"] for x in periode),
         "lignes_source": len(toutes),
-        "exclues_avant_periode": len(toutes) - len(periode),
+        "exclues_par_le_projet": len(exclues),
+        "exclues_avant_periode": len(toutes) - len(periode) - len(exclues),
         "exclues_structures_non_publiques": {"total": len(hors_public), **compter(hors_public, "structure")},
         "total": len(p),
         "mobilisation_reperee": sum(x["mobilisation_reperee"] == "oui" for x in p),

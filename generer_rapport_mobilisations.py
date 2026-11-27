@@ -22,7 +22,7 @@ BROUILLON = "--brouillon" in sys.argv
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 
 C = json.load(open(FICHE, encoding="utf-8"))
-LIGNES = [x for x in csv.DictReader(open(LISTE, encoding="utf-8-sig")) if x["dernier_article"] >= C["date_debut"]]
+LIGNES = [x for x in csv.DictReader(open(LISTE, encoding="utf-8-sig")) if x["dernier_article"] >= C["date_debut"] and "exclue" not in x["anomalies"].split(";")]
 T, ST, SE = C["total"], C["par_statut"], C["par_secteur"]
 NP = C["exclues_structures_non_publiques"]
 
@@ -383,6 +383,7 @@ tableau = f"""
 
 ligne_np = (f"""    <tr><td>Structures non publiques</td><td>{n(NP['total'])} situations signalées par la source comme privées ({n(NP.get('privee', 0))}) ou associatives ({n(NP.get('associative', 0))})</td><td>Exclues des chiffres ; consultables sur la carte en cochant la case prévue</td></tr>""" if NP["total"] else "")  # sans objet quand la source ne signale aucune structure non publique
 ligne_doublon = (f"""    <tr><td>Doublons</td><td>{n(C['doublon_possible'])} situation(s) signalée(s) par la source comme doublon possible d'une autre</td><td>Comptées une fois chacune : le total peut être surestimé d'autant</td></tr>""" if C["doublon_possible"] else "")
+ligne_exclues = (f"""    <tr><td>Situations retirées</td><td>{n(C['exclues_par_le_projet'])} situation(s) retirée(s) de la page après relecture</td><td>Restent dans le fichier téléchargeable, signalées « exclue »</td></tr>""" if C["exclues_par_le_projet"] else "")
 fiab = f"""
 <section id="fiabilite">
   <h3>0 · Fiabilité</h3>
@@ -394,6 +395,7 @@ fiab = f"""
     <tr><td>Statut</td><td>Attribué d'après les articles, à la date du dernier article ; {n(C['issue_signalee'])} situations avec fermeture évitée, repoussée ou démentie selon la source</td><td>La situation a pu évoluer ; remarque affichée dans la liste</td></tr>
 {ligne_np}
 {ligne_doublon}
+{ligne_exclues}
     <tr><td>Communes</td><td>{n(C['commune_a_verifier'])} situations dont la commune est à vérifier selon la source ; {n(C['commune_non_localisee'])} sans commune précise ; {n(C['commune_rapprochee'])} rapprochée d'une commune officielle (agglomération de Saint-Étienne placée à Saint-Étienne)</td><td>Points placés au centre de la commune ; sans commune précise, au centre du département (marqueur creux) ; remarques affichées dans la liste</td></tr>
     <tr><td>Secteurs</td><td>Regroupement des services fait par le projet (table explicite dans le script)</td><td>Le service d'origine reste affiché pour chaque situation</td></tr>
   </table></div>
