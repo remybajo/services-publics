@@ -37,6 +37,7 @@ COMMUNES_CORRIGEES = {"Saint-Étienne (agglomération)": "Saint-Étienne", "Mont
 # Elles restent dans le CSV propre, signalées « exclue », et sont comptées dans la section Fiabilité.
 EXCLUSIONS = {
     "53802dc6-e4fb-11f1-bd4e-6f30b8f49e21": "Rennes-Châteaubriant, ligne ferroviaire : retirée après relecture (2026-11-27)",
+    "1068008888612314": "Bastia, préfecture de Haute-Corse : retirée après relecture (2026-11-30)",
 }
 
 # Secteurs : regroupement des services concernés (libellé de la source -> secteur)
