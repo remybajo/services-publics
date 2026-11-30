@@ -1,6 +1,6 @@
 ﻿N°,Département,Région,Situations relevées,dont fermeture actée ou annoncée,Secteur le plus cité
 01,Ain,Auvergne-Rhône-Alpes,3,0,"Culture et sport, Éducation, Secours et sécurité"
-03,Allier,Auvergne-Rhône-Alpes,3,0,La Poste
+03,Allier,Auvergne-Rhône-Alpes,3,0,"La Poste, Secours et sécurité, Santé"
 04,Alpes-de-Haute-Provence,Provence-Alpes-Côte d'Azur,1,0,Santé
 06,Alpes-Maritimes,Provence-Alpes-Côte d'Azur,1,0,Culture et sport
 07,Ardèche,Auvergne-Rhône-Alpes,7,0,"La Poste, Santé, Éducation"
@@ -16,17 +16,17 @@
 18,Cher,Centre-Val de Loire,2,0,"La Poste, Santé"
 19,Corrèze,Nouvelle-Aquitaine,2,1,"Transports, Santé"
 21,Côte-d'Or,Bourgogne-Franche-Comté,4,2,Éducation
-22,Côtes-d'Armor,Bretagne,17,5,Santé
+22,Côtes-d'Armor,Bretagne,18,5,Santé
 23,Creuse,Nouvelle-Aquitaine,1,0,Éducation
 24,Dordogne,Nouvelle-Aquitaine,1,0,Éducation
 26,Drôme,Auvergne-Rhône-Alpes,2,2,"Santé, La Poste"
 27,Eure,Normandie,3,1,"Éducation, Santé, Secours et sécurité"
-29,Finistère,Bretagne,14,0,Santé
-2B,Haute-Corse,Corse,1,0,Secours et sécurité
+29,Finistère,Bretagne,15,0,Santé
+2B,Haute-Corse,Corse,2,0,Secours et sécurité
 30,Gard,Occitanie,1,0,Éducation
-31,Haute-Garonne,Occitanie,9,2,Éducation
+31,Haute-Garonne,Occitanie,10,2,Éducation
 32,Gers,Occitanie,4,0,Santé
-33,Gironde,Nouvelle-Aquitaine,3,0,Éducation
+33,Gironde,Nouvelle-Aquitaine,4,0,"Santé, Éducation"
 34,Hérault,Occitanie,5,1,Secours et sécurité
 35,Ille-et-Vilaine,Bretagne,9,4,La Poste
 36,Indre,Centre-Val de Loire,1,0,Éducation
@@ -42,6 +42,7 @@
 47,Lot-et-Garonne,Nouvelle-Aquitaine,7,2,Santé
 49,Maine-et-Loire,Pays de la Loire,4,0,"Santé, Secours et sécurité, Transports, Éducation"
 50,Manche,Normandie,4,1,"Administration et justice, Santé, La Poste, Transports"
+51,Marne,Grand Est,1,0,Administration et justice
 53,Mayenne,Pays de la Loire,4,1,Santé
 54,Meurthe-et-Moselle,Grand Est,1,0,Santé
 55,Meuse,Grand Est,1,0,La Poste
@@ -50,7 +51,7 @@
 58,Nièvre,Bourgogne-Franche-Comté,2,1,Transports
 59,Nord,Hauts-de-France,18,5,"La Poste, Éducation"
 60,Oise,Hauts-de-France,2,0,"Secours et sécurité, Santé"
-61,Orne,Normandie,1,1,La Poste
+61,Orne,Normandie,2,1,"Éducation, La Poste"
 62,Pas-de-Calais,Hauts-de-France,8,0,La Poste
 63,Puy-de-Dôme,Auvergne-Rhône-Alpes,1,1,La Poste
 65,Hautes-Pyrénées,Occitanie,1,0,Santé
@@ -62,16 +63,17 @@
 72,Sarthe,Pays de la Loire,5,0,Santé
 73,Savoie,Auvergne-Rhône-Alpes,1,0,La Poste
 74,Haute-Savoie,Auvergne-Rhône-Alpes,2,1,La Poste
-75,Paris,Île-de-France,5,2,Éducation
+75,Paris,Île-de-France,6,2,Éducation
 76,Seine-Maritime,Normandie,2,0,"Culture et sport, Santé"
 77,Seine-et-Marne,Île-de-France,3,1,"Transports, Administration et justice, La Poste"
 78,Yvelines,Île-de-France,2,0,Santé
 79,Deux-Sèvres,Nouvelle-Aquitaine,5,1,"La Poste, Éducation"
 81,Tarn,Occitanie,1,0,Santé
+82,Tarn-et-Garonne,Occitanie,1,0,Santé
 83,Var,Provence-Alpes-Côte d'Azur,3,0,"Santé, Transports, La Poste"
 84,Vaucluse,Provence-Alpes-Côte d'Azur,8,2,"La Poste, Éducation"
 85,Vendée,Pays de la Loire,5,2,"Transports, La Poste"
-86,Vienne,Nouvelle-Aquitaine,2,1,"Éducation, Santé"
+86,Vienne,Nouvelle-Aquitaine,4,1,"Éducation, Petite enfance et social, Transports, Santé"
 88,Vosges,Grand Est,3,2,Santé
 89,Yonne,Bourgogne-Franche-Comté,1,1,La Poste
 90,Territoire de Belfort,Bourgogne-Franche-Comté,1,1,La Poste
