@@ -139,6 +139,10 @@ def main():
     for nom, contenu in fichiers.items():
         with open(os.path.join(SORTIE, nom), "w", encoding="utf-8") as f:
             f.write(contenu)
+    # Tant que l'indexation est bloquée : en-tête noindex aussi sur les fichiers (CSV, images)
+    entetes = os.path.join(SORTIE, "_headers")
+    with open(entetes, "w", encoding="utf-8") as f:
+        f.write("" if K.INDEXATION else "/*\n  X-Robots-Tag: noindex, nofollow\n")
     for nom in RESSOURCES:
         shutil.copyfile(os.path.join("ressources", nom), os.path.join(SORTIE, nom))
     print("presse, méthode, corrections, robots.txt, sitemap.xml, favicon et logos")

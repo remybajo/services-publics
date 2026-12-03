@@ -15,6 +15,7 @@ STRUCTURE = "Voix Locales"
 CONTACT = "remy@associationlaboussole.fr"
 LICENCE = "CC BY 4.0"
 LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/deed.fr"
+INDEXATION = False  # True le jour du lancement (8 décembre 2026) : autorise les moteurs de recherche
 DATE_PUBLICATION = "8 décembre 2026"
 DATE_VERSION = "8 décembre 2026"  # version citée
 
@@ -97,7 +98,8 @@ def pied():
 def meta_partage(nom, titre, description):
     url = f"{URL}/" if nom == "index.html" else f"{URL}/{nom[:-5]}"
     t, d = html.escape(titre), html.escape(description)
-    return f"""<meta name="description" content="{d}">
+    robots_meta = "" if INDEXATION else '<meta name="robots" content="noindex, nofollow">\n'
+    return f"""{robots_meta}<meta name="description" content="{d}">
 <link rel="canonical" href="{url}">
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta property="og:type" content="website">
