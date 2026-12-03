@@ -11,12 +11,12 @@ import re
 
 URL = "https://services-publics.bajolet-remy.workers.dev"
 AUTEUR = "Rémy Bajolet"
-CONTACT = "À_CONFIRMER"
-AFFILIATION = "À_CONFIRMER"
+STRUCTURE = "Voix Locales"
+CONTACT = "remy@associationlaboussole.fr"
 LICENCE = "CC BY 4.0"
 LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/deed.fr"
-DATE_PUBLICATION = "15 novembre 2026"
-DATE_MISE_A_JOUR = "15 novembre 2026"
+DATE_PUBLICATION = "8 décembre 2026"
+DATE_VERSION = "15 novembre 2026"  # version citée
 
 # Jeux de données : (thème, producteur, titre, lien direct, licence, date de téléchargement)
 SOURCES = [
@@ -70,7 +70,7 @@ CORRECTIONS = [
     ("À la prochaine mise en ligne", "La Poste", "Paris : nombre d'agences postales (0) et part des bureaux parmi les points postaux (77,1 % en 2025) remplacés par « non disponible ». L'Insee ne publie pas de valeur pour les agences parisiennes."),
 ]
 
-CITER = f"{AUTEUR}, « Services publics : ce que disent les chiffres publics », {URL}, version du {DATE_MISE_A_JOUR}, licence {LICENCE}."
+CITER = f"{AUTEUR}, {STRUCTURE}, « Services publics : ce que disent les chiffres publics », {URL}, version du {DATE_VERSION}, licence {LICENCE}."
 
 STYLE_PIED = """<style>
 .pied-site { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--ring); font-size: 13px; color: var(--ink-2); display: grid; gap: 6px; }
@@ -86,10 +86,11 @@ def pied():
     """Identification, dates, licence et citation, en bas de chaque page."""
     return f"""
 <footer class="pied-site">
-  <p>Site réalisé par {AUTEUR} (responsable de publication : {AUTEUR}, À_CONFIRMER), à partir de données publiques ouvertes. Affiliation : {AFFILIATION}. Contact : {CONTACT}.</p>
-  <p>Publié le {DATE_PUBLICATION}, mis à jour le {DATE_MISE_A_JOUR}. <a href="methode.html">Méthode et sources</a> · <a href="corrections.html">Corrections</a> · <a href="presse.html">Presse</a></p>
+  <p>Site réalisé par {STRUCTURE} (responsable de publication : {AUTEUR}), à partir de données publiques ouvertes.</p>
+  <p>Publié le {DATE_PUBLICATION}. <a href="methode.html">Méthode et sources</a> · <a href="corrections.html">Corrections</a> · <a href="presse.html">Presse</a></p>
   <p>Textes et graphiques sous licence <a href="{LICENCE_URL}">{LICENCE}</a> ; les données gardent la licence de leur producteur (Licence Ouverte, ODbL pour les données SNCF et une partie des données de La Poste).</p>
   <p>Comment citer : <span class="citer">{html.escape(CITER)}</span></p>
+  <p>Contact : <a href="mailto:{CONTACT}">{CONTACT}</a></p>
 </footer>"""
 
 
