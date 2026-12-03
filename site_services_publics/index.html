@@ -163,24 +163,47 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 <style>
 :root { color-scheme: light; --bg: #f7f4ee; --surface: #ffffff; --ink: #1f2a2e; --ink-2: #566169; --muted: #646e74; --grid: #e9e4da; --axis: #c9c2b5; --ring: #e3ddd2; --s1: #1e5b5e; --s2: #d9822b; --s3: #7a4e8c; --s4: #2f6f9f; --s5: #e0a526; --s6: #b5577f; --dim: #b9b3a8; --accent-wash: #dcebea; --warn: #c8553d; --alerte: #a05a18; --alerte-fond: #fbf0e2; --sur-alerte: #ffffff; --c0: #dcebea; --c1: #a9cbcb; --c2: #6fa3a5; --c3: #3a7a7d; --c4: #174749; --c-vide: #dfdad0; --c-trait: #ffffff; }
 .carte .choix button[aria-pressed="true"], .b.st0 { color: var(--sur-alerte) !important; }
-.menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
+.menu-site { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 6px 0 10px; border-bottom: 1px solid var(--ring); }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .menu-site a[aria-current="page"] { color: var(--alerte, var(--ink)); text-decoration: underline; text-underline-offset: 4px; }
-.encart-obs { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 26px 20px; margin: 0 0 8px; border-radius: 14px; background: #1e5b5e; color: #fff; }
+.encart-obs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px; border-radius: 12px; background: #1e5b5e; color: #fff; }
 .encart-obs p { margin: 0; max-width: none; color: #fff; }
-.encart-obs .lancement { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-.encart-obs .titre { font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
-.encart-obs .structures { font-size: 18px; font-weight: 700; line-height: 1.35; }
-.encart-obs .structures span { font-weight: 400; }
+.encart-obs .texte { display: grid; gap: 1px; flex: 1 1 240px; }
+.encart-obs .titre { font-size: 18px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.encart-obs .structures { font-size: 14px; line-height: 1.35; }
 .encart-obs .structures b { color: #f0a552; }
-.encart-obs .logos { display: inline-flex; align-items: center; gap: 18px; padding: 12px 22px; border-radius: 14px; background: #fff; color: #4a5565; font-size: 18px; font-weight: 600; }
-.encart-obs .logos img { display: block; width: auto; max-width: 170px; }
-.encart-obs .logos .vl { height: 42px; }
-.encart-obs .logos .nsp-logo { height: 62px; }
+.encart-obs .lancement { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.encart-obs .logos { display: inline-flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 9px; background: #fff; color: #4a5565; font-size: 14px; font-weight: 600; }
+.encart-obs .logos img { display: block; width: auto; }
+.encart-obs .logos .vl { height: 26px; }
+.encart-obs .logos .nsp-logo { height: 36px; }
 @media print { .encart-obs { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* Mise en page resserrée : titres courts, moins de vide, parties discrètes */
+.wrap { padding-block: 20px 56px; gap: 34px; }
+.entete-site { display: grid; gap: 8px; }
+header { gap: 10px; max-width: none; }
+h1 { font-size: clamp(25px, 3.2vw, 36px); line-height: 1.15; max-width: 30ch; }
+h2 { font-size: 21px; line-height: 1.25; max-width: 46ch; }
+.lead { font-size: 16px; line-height: 1.5; max-width: 80ch; }
+.tiles { margin-top: 6px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tile { padding: 14px 16px; align-content: start; }
+.tile .v { font-size: 28px; }
+.tile .l { font-size: 13px; line-height: 1.4; }
+section { gap: 12px; }
+.row { gap: 24px; }
+.partie { border-top: 1px solid var(--ring); padding-top: 14px; gap: 2px; margin-bottom: -14px; }
+.partie .lead { display: none; }
+.dates-donnees { max-width: 95ch; }
+@media (max-width: 720px) {
+  .wrap { padding-inline: 16px; gap: 28px; }
+  .menu-site { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .menu-site a { white-space: nowrap; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile .v { font-size: 23px; }
+}
 .menu-site .retour { color: var(--s1); }
 .menu-site .retour:hover { text-decoration: underline; text-underline-offset: 4px; }
-.menu-site .marque { color: var(--ink); margin-right: 8px; }
+.menu-site .marque { color: var(--ink); }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .carte { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--ring); color: var(--ink); text-decoration: none; }
 .carte:hover { border-color: var(--ink-2); }
@@ -197,19 +220,18 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 </style>
 </head>
 <body>
-<div class="wrap"><nav class="menu-site" aria-label="Thèmes"><a class="retour" href="https://voixlocales.fr/">← Retour à Voix Locales</a><a class="marque" href="index.html" aria-current="page">Services publics</a><a href="mobilisations.html">Mobilisations depuis le 1er septembre</a><a href="sante.html">Santé</a><a href="transports.html">Transports</a><a href="poste.html">La Poste</a><a href="logement.html">Logement</a><a href="education.html">Éducation</a><a href="territoires.html">Territoires</a><a href="presse.html">Presse</a><a href="methode.html">Méthode</a></nav><div class="encart-obs" role="note" aria-label="L'Observatoire">
-  <p class="lancement">Lancement décembre 2026</p>
-  <p class="titre">L'Observatoire</p>
-  <p class="structures"><span>de</span> Voix Locales <b>&amp;</b> du Collectif nos services publics</p>
+<div class="wrap"><div class="entete-site"><div class="encart-obs" role="note" aria-label="L'Observatoire">
   <div class="logos"><a href="https://voixlocales.fr/"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"></a><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
-</div>
+  <div class="texte"><p class="titre">L'Observatoire</p><p class="structures">de <strong>Voix Locales</strong> <b>&amp;</b> du <strong>Collectif nos services publics</strong></p></div>
+  <p class="lancement">Lancement décembre 2026</p>
+</div><nav class="menu-site" aria-label="Thèmes"><a class="retour" href="https://voixlocales.fr/">← Voix Locales</a><a class="marque" href="index.html" aria-current="page">Services publics</a><a href="mobilisations.html">Mobilisations</a><a href="sante.html">Santé</a><a href="transports.html">Transports</a><a href="poste.html">La Poste</a><a href="logement.html">Logement</a><a href="education.html">Éducation</a><a href="territoires.html">Territoires</a><a href="presse.html">Presse</a><a href="methode.html">Méthode</a></nav><script>(function () { var m = document.querySelector('.menu-site'), a = m && m.querySelector('[aria-current]'); if (a) m.scrollLeft = a.offsetLeft - m.offsetLeft - 60; })();</script></div>
 <header>
   <div class="eyebrow">Services publics · données publiques</div>
   <h1>Services publics : ce que disent les chiffres publics</h1>
   <p class="lead">Les luttes locales contre les fermetures relevées dans la presse depuis le 1er septembre, avec un lien vers chaque article ; puis santé, transports, La Poste, logement, éducation et leur croisement par département : six rapports construits uniquement à partir de données publiques. Chaque chiffre peut être recalculé ou vérifié à la source.</p>
 </header>
 <section>
-  <div class="cartes"><a class="carte" href="mobilisations.html"><span class="eyebrow">Mobilisations depuis le 1er septembre</span><strong>Depuis le 1er septembre, la presse locale a rapporté 308 situations de services publics menacés, fermés ou dégradés, dans 82 départements</strong><span>Mobilisations locales · veille de la presse régionale</span></a><a class="carte" href="sante.html"><span class="eyebrow">Santé</span><strong>45 453 lits d'hospitalisation complète en moins entre 2013 et 2024, 90 maternités en moins entre 2013 et 2024, 12,4 millions d'habitants en commune sous-dotée en généralistes en 2024</strong><span>Services publics de santé · données DREES</span></a><a class="carte" href="transports.html"><span class="eyebrow">Transports</span><strong>TER : fréquentation +71,3 % et places offertes +32,9 % entre 2015 et 2024 ; réseau classique : 2 416 km de lignes en moins</strong><span>Services publics de transport · données SNCF et ART</span></a><a class="carte" href="poste.html"><span class="eyebrow">La Poste</span><strong>9 555 bureaux de poste en 2015, 6 584 en 2025 ; les agences postales passent de 5 439 à 7 122</strong><span>Service public postal · données Insee et La Poste</span></a><a class="carte" href="logement.html"><span class="eyebrow">Logement</span><strong>67 980 logements sociaux mis en service en 2024, contre 86 987 en 2015</strong><span>Logement social et aides au logement · données SDES, ministère du Logement, Cnaf</span></a><a class="carte" href="education.html"><span class="eyebrow">Éducation</span><strong>Écoles publiques : 49 171 en 2009, 42 396 en 2025 ; étudiants du privé : +60,1 % entre 2015-16 et 2025-26, contre +8,8 % dans le public</strong><span>Éducation · données DEPP et SIES</span></a><a class="carte" href="territoires.html"><span class="eyebrow">Territoires</span><strong>Sept indicateurs de services publics : 19 départements parmi les plus mal placés pour au moins trois d'entre eux</strong><span>Territoires · croisement des cinq rapports</span></a></div>
+  <div class="cartes"><a class="carte" href="mobilisations.html"><span class="eyebrow">Mobilisations</span><strong>308 situations de services publics menacés, fermés ou dégradés</strong><span>Mobilisations locales · veille de la presse régionale</span></a><a class="carte" href="sante.html"><span class="eyebrow">Santé</span><strong>45 453 lits et 90 maternités en moins entre 2013 et 2024</strong><span>Services publics de santé · données DREES</span></a><a class="carte" href="transports.html"><span class="eyebrow">Transports</span><strong>Des TER plus fréquentés, 2 416 km de lignes en moins</strong><span>Services publics de transport · données SNCF et ART</span></a><a class="carte" href="poste.html"><span class="eyebrow">La Poste</span><strong>2 971 bureaux de poste en moins entre 2015 et 2025</strong><span>Service public postal · données Insee et La Poste</span></a><a class="carte" href="logement.html"><span class="eyebrow">Logement</span><strong>21,9 % de logements sociaux mis en service en moins depuis 2015</strong><span>Logement social et aides au logement · données SDES, ministère du Logement, Cnaf</span></a><a class="carte" href="education.html"><span class="eyebrow">Éducation</span><strong>6 775 écoles publiques en moins entre 2009 et 2025</strong><span>Éducation · données DEPP et SIES</span></a><a class="carte" href="territoires.html"><span class="eyebrow">Territoires</span><strong>19 départements cumulent au moins trois indicateurs défavorables sur 7</strong><span>Territoires · croisement des cinq rapports</span></a></div>
 </section>
 
 <footer class="pied-site">

@@ -198,8 +198,8 @@ tuiles = f"""
 entete = f"""
 <header>
   <div class="eyebrow">Éducation · données DEPP et SIES</div>
-  <h1>Écoles publiques : {n(EC['ecoles_public']['debut'])} en {a0}, {n(EC['ecoles_public']['fin'])} en {a1} ; étudiants du privé : {pct(ho['prive']['pct'])} entre {ho['debut']} et {ho['fin']}, contre {pct(ho['public']['pct'])} dans le public</h1>
-  <p class="lead">Les {n(-EC['ecoles_public']['ecart'])} écoles publiques en moins sont un solde de numéros d'établissement : {n(EC['uai_public_sorties'])} ont disparu et {n(EC['uai_public_entrees'])} sont apparus entre {a0} et {a1}, ce qui comprend des fusions et des changements de numéro. Rapporté aux enfants de moins de 10 ans, le nombre d'écoles publiques baisse de {pct(CP['education']['ecoles_pour_10000_enfants']['pct'], False)}. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
+  <h1>{n(-EC['ecoles_public']['ecart'])} écoles publiques en moins entre {a0} et {a1}</h1>
+  <p class="lead">Les {n(-EC['ecoles_public']['ecart'])} écoles publiques en moins sont un solde de numéros d'établissement : {n(EC['uai_public_sorties'])} ont disparu et {n(EC['uai_public_entrees'])} sont apparus entre {a0} et {a1}, ce qui comprend des fusions et des changements de numéro. Rapporté aux enfants de moins de 10 ans, le nombre d'écoles publiques baisse de {pct(CP['education']['ecoles_pour_10000_enfants']['pct'], False)}.</p>
   {bandeau}
   {tuiles}
 </header>"""

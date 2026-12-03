@@ -420,8 +420,8 @@ tuiles = f"""
 entete = f"""
 <header>
   <div class="eyebrow">Mobilisations locales · veille de la presse régionale</div>
-  <h1>Depuis le 1er septembre, la presse locale a rapporté {n(T)} situations de services publics menacés, fermés ou dégradés, dans {n(C['nb_departements'])} départements</h1>
-  <p class="lead">Écoles, bureaux de poste, urgences, maternités, casernes de pompiers : la carte et la liste ci-dessous recensent les situations rapportées par la presse locale entre le {jour(C['premier_article_min'])} et le {jour(C['dernier_article_max'])}, avec un lien vers chaque article.</p>
+  <h1>{n(T)} situations de services publics menacés, fermés ou dégradés</h1>
+  <p class="lead">Dans {n(C['nb_departements'])} départements, depuis le 1er septembre. Écoles, bureaux de poste, urgences, maternités, casernes de pompiers : la carte et la liste ci-dessous recensent les situations rapportées par la presse locale entre le {jour(C['premier_article_min'])} et le {jour(C['dernier_article_max'])}, avec un lien vers chaque article.</p>
   {bandeau}
   {tuiles}
 </header>"""

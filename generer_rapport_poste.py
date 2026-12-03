@@ -201,8 +201,8 @@ tuiles = f"""
 entete = f"""
 <header>
   <div class="eyebrow">Service public postal · données Insee et La Poste</div>
-  <h1>{n(eb['Bureau de poste']['debut'])} bureaux de poste en {a0}, {n(eb['Bureau de poste']['fin'])} en {a1} ; les agences postales passent de {n(eb['Agence postale']['debut'])} à {n(eb['Agence postale']['fin'])}</h1>
-  <p class="lead">Le réseau postal d'après l'Insee ({a0}-{a1}) et d'après les données publiées par La Poste en 2026, deux sources distinctes présentées séparément. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
+  <h1>{n(abs(eb['Bureau de poste']['ecart']))} bureaux de poste en moins entre {a0} et {a1}</h1>
+  <p class="lead">Dans le même temps, les agences postales passent de {n(eb['Agence postale']['debut'])} à {n(eb['Agence postale']['fin'])}. Le réseau postal d'après l'Insee ({a0}-{a1}) et d'après les données publiées par La Poste en 2026, deux sources distinctes présentées séparément.</p>
   {bandeau}
   {tuiles}
 </header>"""

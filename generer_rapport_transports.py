@@ -294,8 +294,8 @@ tuiles = f"""
 entete = f"""
 <header>
   <div class="eyebrow">Services publics de transport · données SNCF et ART</div>
-  <h1>TER : fréquentation {pct(FO['pkt'])} et places offertes {pct(FO['sieges_km'])} entre {fo0} et {fo1} ; réseau classique : {n(-RV['classique']['ecart'])} km de lignes en moins</h1>
-  <p class="lead">Les {n(-RV['classique']['ecart'])} km désignent les lignes sorties du réseau géré par SNCF Réseau entre {rv0} et {rv1}, toutes causes confondues : fermetures, déclassements et transferts de gestion aux régions. Chaque chiffre vient d'une source publique et peut être recalculé ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
+  <h1>Des TER plus fréquentés, {n(-RV['classique']['ecart'])} km de lignes en moins</h1>
+  <p class="lead">Les {n(-RV['classique']['ecart'])} km désignent les lignes sorties du réseau géré par SNCF Réseau entre {rv0} et {rv1}, toutes causes confondues : fermetures, déclassements et transferts de gestion aux régions.</p>
   <p class="dates-donnees">Dates des données : réseau ferré, ART, au 31 décembre de chaque année jusqu'en {rv1} ; statut des lignes, SNCF Réseau, traitement du {DATE_LIGNES} ; guichets, SNCF, jeu mis en ligne le {DATE_PV_EN_LIGNE}, données traitées le {DATE_PV_TRAITEES} ; fréquentation et offre des TER, ART, {fo0}-{fo1} ; régularité, SNCF, jusqu'en {p1}.</p>
   {bandeau}
   {tuiles}

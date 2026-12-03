@@ -473,8 +473,8 @@ tuiles = f"""
 entete = f"""
 <header>
   <div class="eyebrow">Services publics de santé · données DREES</div>
-  <h1>{n(abs(L['lits']['ecart']))} lits d'hospitalisation complète en moins entre {L['periode'][0]} et {L['periode'][1]}, {abs(MA['total']['ecart'])} maternités en moins entre {MA['periode'][0]} et {MA['periode'][1]}, {d(apl_fin['population_sous_dense'] / 1e6)} millions d'habitants en commune sous-dotée en généralistes en {apl_fin['annee']}</h1>
-  <p class="lead">Les moyens de l'hôpital et l'accès aux soins en France, d'après les statistiques publiques. Sur la même période, les places d'hospitalisation partielle augmentent de {n(L['places']['ecart'])}. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source. Les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
+  <h1>{n(abs(L['lits']['ecart']))} lits et {abs(MA['total']['ecart'])} maternités en moins entre {L['periode'][0]} et {L['periode'][1]}</h1>
+  <p class="lead">Lits d'hospitalisation complète, tous établissements, publics et privés. Sur la même période, les places d'hospitalisation partielle augmentent de {n(L['places']['ecart'])}.</p>
   {tuiles}
 </header>"""
 

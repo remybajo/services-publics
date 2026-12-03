@@ -191,8 +191,8 @@ tuiles = f"""
 entete = f"""
 <header>
   <div class="eyebrow">Logement social et aides au logement · données SDES, ministère du Logement, Cnaf</div>
-  <h1>{n(der['valeur'])} logements sociaux mis en service en {der['annee_mise_en_service']}, contre {n(pic['valeur'])} en {pic['annee_mise_en_service']}</h1>
-  <p class="lead">Le logement social et les aides au logement d'après les données publiques. Deux constats distincts, sans lien de cause établi entre eux : la production de logements sociaux a reculé depuis {pic['annee_mise_en_service']} ; les aides personnelles au logement ont baissé de {md(-AI['montant_2017_2025']['ecart'])} entre 2017 et {sa[-1]['annee']}, en euros courants (avant prise en compte de l'inflation). Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
+  <h1>{pct(PA['mises_en_service_vs_pic']['pct'], False)} de logements sociaux mis en service en moins depuis {pic['annee_mise_en_service']}</h1>
+  <p class="lead">{n(der['valeur'])} logements sociaux mis en service en {der['annee_mise_en_service']}, contre {n(pic['valeur'])} en {pic['annee_mise_en_service']} (France métropolitaine). Deux constats distincts, sans lien de cause établi entre eux : la production de logements sociaux a reculé depuis {pic['annee_mise_en_service']} ; les aides personnelles au logement ont baissé de {md(-AI['montant_2017_2025']['ecart'])} entre 2017 et {sa[-1]['annee']}, en euros courants (avant prise en compte de l'inflation).</p>
   {bandeau}
   {tuiles}
 </header>"""

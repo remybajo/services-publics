@@ -15,7 +15,7 @@ import kit_presse as K  # noqa: E402
 SORTIE = "site_services_publics"
 # Ordre du menu : (fichier publié, rapport source, libellé du menu)
 PAGES = [
-    ("mobilisations.html", "rapports/rapport_mobilisations.html", "Mobilisations depuis le 1er septembre"),
+    ("mobilisations.html", "rapports/rapport_mobilisations.html", "Mobilisations"),
     ("sante.html", "rapports/rapport_sante.html", "Santé"),
     ("transports.html", "rapports/rapport_transports.html", "Transports"),
     ("poste.html", "rapports/rapport_poste.html", "La Poste"),
@@ -31,24 +31,47 @@ CLAIR = ("--bg: #f7f4ee; --surface: #ffffff; --ink: #1f2a2e; --ink-2: #566169; -
 STYLE_MENU = """<style>
 :root { color-scheme: light; """ + CLAIR + """ }
 .carte .choix button[aria-pressed="true"], .b.st0 { color: var(--sur-alerte) !important; }
-.menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
+.menu-site { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; padding: 6px 0 10px; border-bottom: 1px solid var(--ring); }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .menu-site a[aria-current="page"] { color: var(--alerte, var(--ink)); text-decoration: underline; text-underline-offset: 4px; }
-.encart-obs { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 26px 20px; margin: 0 0 8px; border-radius: 14px; background: #1e5b5e; color: #fff; }
+.encart-obs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 14px; border-radius: 12px; background: #1e5b5e; color: #fff; }
 .encart-obs p { margin: 0; max-width: none; color: #fff; }
-.encart-obs .lancement { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
-.encart-obs .titre { font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
-.encart-obs .structures { font-size: 18px; font-weight: 700; line-height: 1.35; }
-.encart-obs .structures span { font-weight: 400; }
+.encart-obs .texte { display: grid; gap: 1px; flex: 1 1 240px; }
+.encart-obs .titre { font-size: 18px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.encart-obs .structures { font-size: 14px; line-height: 1.35; }
 .encart-obs .structures b { color: #f0a552; }
-.encart-obs .logos { display: inline-flex; align-items: center; gap: 18px; padding: 12px 22px; border-radius: 14px; background: #fff; color: #4a5565; font-size: 18px; font-weight: 600; }
-.encart-obs .logos img { display: block; width: auto; max-width: 170px; }
-.encart-obs .logos .vl { height: 42px; }
-.encart-obs .logos .nsp-logo { height: 62px; }
+.encart-obs .lancement { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .9; }
+.encart-obs .logos { display: inline-flex; align-items: center; gap: 10px; padding: 5px 10px; border-radius: 9px; background: #fff; color: #4a5565; font-size: 14px; font-weight: 600; }
+.encart-obs .logos img { display: block; width: auto; }
+.encart-obs .logos .vl { height: 26px; }
+.encart-obs .logos .nsp-logo { height: 36px; }
 @media print { .encart-obs { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+/* Mise en page resserrée : titres courts, moins de vide, parties discrètes */
+.wrap { padding-block: 20px 56px; gap: 34px; }
+.entete-site { display: grid; gap: 8px; }
+header { gap: 10px; max-width: none; }
+h1 { font-size: clamp(25px, 3.2vw, 36px); line-height: 1.15; max-width: 30ch; }
+h2 { font-size: 21px; line-height: 1.25; max-width: 46ch; }
+.lead { font-size: 16px; line-height: 1.5; max-width: 80ch; }
+.tiles { margin-top: 6px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.tile { padding: 14px 16px; align-content: start; }
+.tile .v { font-size: 28px; }
+.tile .l { font-size: 13px; line-height: 1.4; }
+section { gap: 12px; }
+.row { gap: 24px; }
+.partie { border-top: 1px solid var(--ring); padding-top: 14px; gap: 2px; margin-bottom: -14px; }
+.partie .lead { display: none; }
+.dates-donnees { max-width: 95ch; }
+@media (max-width: 720px) {
+  .wrap { padding-inline: 16px; gap: 28px; }
+  .menu-site { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .menu-site a { white-space: nowrap; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile .v { font-size: 23px; }
+}
 .menu-site .retour { color: var(--s1); }
 .menu-site .retour:hover { text-decoration: underline; text-underline-offset: 4px; }
-.menu-site .marque { color: var(--ink); margin-right: 8px; }
+.menu-site .marque { color: var(--ink); }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .carte { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--ring); color: var(--ink); text-decoration: none; }
 .carte:hover { border-color: var(--ink-2); }
@@ -61,11 +84,12 @@ STYLE_MENU = """<style>
 VOIX_LOCALES = "https://voixlocales.fr/"
 # Encart commun : l'observatoire est porté par les deux structures (logos dans ressources/)
 ENCART = """<div class="encart-obs" role="note" aria-label="L'Observatoire">
-  <p class="lancement">Lancement décembre 2026</p>
-  <p class="titre">L'Observatoire</p>
-  <p class="structures"><span>de</span> Voix Locales <b>&amp;</b> du Collectif nos services publics</p>
   <div class="logos"><a href="https://voixlocales.fr/"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"></a><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
+  <div class="texte"><p class="titre">L'Observatoire</p><p class="structures">de <strong>Voix Locales</strong> <b>&amp;</b> du <strong>Collectif nos services publics</strong></p></div>
+  <p class="lancement">Lancement décembre 2026</p>
 </div>"""
+# Sur mobile, le menu défile : l'onglet courant est amené à l'écran
+SCRIPT_MENU = """<script>(function () { var m = document.querySelector('.menu-site'), a = m && m.querySelector('[aria-current]'); if (a) m.scrollLeft = a.offsetLeft - m.offsetLeft - 60; })();</script>"""
 RESSOURCES = ["favicon.ico", "logo-voix-locales.svg", "logo-nos-services-publics.svg"]
 
 
@@ -73,10 +97,10 @@ def menu(courante):
     def lien(f, lib, classe=""):
         actif = ' aria-current="page"' if f == courante else ""
         return f'<a{classe} href="{f}"{actif}>{lib}</a>'
-    liens = ([f'<a class="retour" href="{VOIX_LOCALES}">← Retour à Voix Locales</a>']
+    liens = ([f'<a class="retour" href="{VOIX_LOCALES}">← Voix Locales</a>']
              + [lien("index.html", "Services publics", ' class="marque"')] + [lien(f, lib) for f, _, lib in PAGES]
              + [lien("presse.html", "Presse"), lien("methode.html", "Méthode")])
-    return '<nav class="menu-site" aria-label="Thèmes">' + "".join(liens) + "</nav>" + ENCART
+    return '<div class="entete-site">' + ENCART + '<nav class="menu-site" aria-label="Thèmes">' + "".join(liens) + "</nav>" + SCRIPT_MENU + "</div>"
 
 
 def ajouter_menu(html, fichier, titre="", description=""):

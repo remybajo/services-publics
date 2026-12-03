@@ -162,7 +162,7 @@ tuiles = f"""
 entete = f"""
 <header>
   <div class="eyebrow">Territoires · croisement des cinq rapports</div>
-  <h1>Sept indicateurs de services publics : {C['nb_au_moins_3']} départements parmi les plus mal placés pour au moins trois d'entre eux</h1>
+  <h1>{C['nb_au_moins_3']} départements cumulent au moins trois indicateurs défavorables sur {NB}</h1>
   <p class="lead">Les cinq rapports de ce site mesurent chacun un service public. Croisés département par département, sept indicateurs (des niveaux et des évolutions, sur des périodes allant de 2009 à 2026) montrent des écarts entre départements, pas des reculs : pour chaque indicateur, un cinquième des départements est par construction classé parmi les plus mal placés. Avec le quart le plus mal placé au lieu du cinquième, les {len(RB['groupe_quintile'])} départements restent tous dans le groupe ; avec le rang moyen, {RB['rang_moyen_communs']} des {len(RB['groupe_quintile'])} restent parmi les {len(RB['groupe_quintile'])} premiers. Chaque chiffre vient des rapports thématiques et peut y être vérifié.</p>
   {tuiles}
 </header>"""
