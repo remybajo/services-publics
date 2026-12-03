@@ -23,11 +23,24 @@ PAGES = [
     ("education.html", "rapports/rapport_education.html", "Éducation"),
     ("territoires.html", "rapports/rapport_territoires.html", "Territoires"),
 ]
+# Palette de Voix Locales (theme.css du site), appliquée à toutes les pages après les styles des rapports
+CLAIR = ("--bg: #f7f4ee; --surface: #ffffff; --ink: #1f2a2e; --ink-2: #566169; --muted: #646e74; --grid: #e9e4da; --axis: #c9c2b5; --ring: #e3ddd2;"
+         " --s1: #1e5b5e; --s2: #d9822b; --s3: #7a4e8c; --s4: #2f6f9f; --s5: #e0a526; --s6: #b5577f; --dim: #b9b3a8; --accent-wash: #dcebea;"
+         " --warn: #c8553d; --alerte: #a05a18; --alerte-fond: #fbf0e2; --sur-alerte: #ffffff;"
+         " --c0: #dcebea; --c1: #a9cbcb; --c2: #6fa3a5; --c3: #3a7a7d; --c4: #174749; --c-vide: #dfdad0; --c-trait: #ffffff;")
+SOMBRE = ("--bg: #12191b; --surface: #1a2427; --ink: #f4f1ea; --ink-2: #c5cdd0; --muted: #93a0a4; --grid: #2b373a; --axis: #3b484c; --ring: #324044;"
+          " --s1: #5fb3b0; --s2: #e8a25a; --s3: #b08cc2; --s4: #6fa8d6; --s5: #e8bd55; --s6: #d58aaa; --dim: #566166; --accent-wash: #1d3a3b;"
+          " --warn: #e0806a; --alerte: #e8a25a; --alerte-fond: #3a2a18; --sur-alerte: #12191b;"
+          " --c0: #1d3a3b; --c1: #2c5c5e; --c2: #438486; --c3: #74b5b5; --c4: #b9e0dd; --c-vide: #333d41; --c-trait: #12191b;")
 STYLE_MENU = """<style>
+:root { """ + CLAIR + """ }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { """ + SOMBRE + """ } }
+:root[data-theme="dark"] { """ + SOMBRE + """ }
+.carte .choix button[aria-pressed="true"], .b.st0 { color: var(--sur-alerte) !important; }
 .menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .menu-site a[aria-current="page"] { color: var(--alerte, var(--ink)); text-decoration: underline; text-underline-offset: 4px; }
-.encart-obs { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 26px 20px; margin: 0 0 8px; border-radius: 14px; background: #2f5d5f; color: #fff; }
+.encart-obs { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 26px 20px; margin: 0 0 8px; border-radius: 14px; background: #1e5b5e; color: #fff; }
 .encart-obs p { margin: 0; max-width: none; color: #fff; }
 .encart-obs .lancement { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .encart-obs .titre { font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
