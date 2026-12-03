@@ -98,7 +98,7 @@ def meta_partage(nom, titre, description):
     t, d = html.escape(titre), html.escape(description)
     return f"""<meta name="description" content="{d}">
 <link rel="canonical" href="{url}">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="{t}">
@@ -255,7 +255,6 @@ def page_corrections(tete, menu):
     return page(tete, menu, "Corrections", "Toute correction d'un chiffre publié est indiquée ici, avec l'ancienne valeur, la nouvelle et la raison.", corps)
 
 
-FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#c8102e"/><path d="M7 22h4V14H7zm7 0h4V9h-4zm7 0h4V17h-4z" fill="#fff"/></svg>"""
 
 
 def robots():

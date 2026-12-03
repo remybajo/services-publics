@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Voix Locales</title>
+  <rect width="64" height="64" rx="14" fill="#1E5B5E"/>
+  <polygon points="10,16 18,16 23.5,38 29,16 37,16 27.5,48 19.5,48" fill="#FFFFFF"/>
+  <path d="M40 16h7v25h7v7H40z" fill="#D9822B"/>
+</svg>

@@ -145,7 +145,7 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 </style>
 <meta name="description" content="Les 6 775 écoles publiques en moins sont un solde de numéros d&#x27;établissement : 7 855 ont disparu et 1 080 sont apparus entre 2009 et 2025, ce qui comprend des fusions et des changements de numéro. Rap">
 <link rel="canonical" href="https://services-publics.bajolet-remy.workers.dev/education">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="any">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Éducation : Écoles publiques : 49 171 en 2009, 42 396 en 2025 ; étudiants du privé : +60,1 % entre 2015-16 et 2025-26, contre +8,8 % dans le public">
@@ -162,6 +162,18 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 .menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .menu-site a[aria-current="page"] { color: var(--alerte, var(--ink)); text-decoration: underline; text-underline-offset: 4px; }
+.encart-obs { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 26px 20px; margin: 0 0 8px; border-radius: 14px; background: #2f5d5f; color: #fff; }
+.encart-obs p { margin: 0; max-width: none; color: #fff; }
+.encart-obs .lancement { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.encart-obs .titre { font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.encart-obs .structures { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.encart-obs .structures span { font-weight: 400; }
+.encart-obs .structures b { color: #f0a552; }
+.encart-obs .logos { display: inline-flex; align-items: center; gap: 18px; padding: 12px 22px; border-radius: 14px; background: #fff; color: #4a5565; font-size: 18px; font-weight: 600; }
+.encart-obs .logos img { display: block; width: auto; max-width: 170px; }
+.encart-obs .logos .vl { height: 42px; }
+.encart-obs .logos .nsp-logo { height: 62px; }
+@media print { .encart-obs { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .menu-site .marque { color: var(--ink); margin-right: 8px; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .carte { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--ring); color: var(--ink); text-decoration: none; }
@@ -180,7 +192,12 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 </style>
 </head>
 <body>
-<div class="wrap"><nav class="menu-site" aria-label="Thèmes"><a class="marque" href="index.html">Services publics</a><a href="mobilisations.html">Mobilisations depuis le 1er septembre</a><a href="sante.html">Santé</a><a href="transports.html">Transports</a><a href="poste.html">La Poste</a><a href="logement.html">Logement</a><a href="education.html" aria-current="page">Éducation</a><a href="territoires.html">Territoires</a><a href="presse.html">Presse</a><a href="methode.html">Méthode</a></nav>
+<div class="wrap"><nav class="menu-site" aria-label="Thèmes"><a class="marque" href="index.html">Services publics</a><a href="mobilisations.html">Mobilisations depuis le 1er septembre</a><a href="sante.html">Santé</a><a href="transports.html">Transports</a><a href="poste.html">La Poste</a><a href="logement.html">Logement</a><a href="education.html" aria-current="page">Éducation</a><a href="territoires.html">Territoires</a><a href="presse.html">Presse</a><a href="methode.html">Méthode</a></nav><div class="encart-obs" role="note" aria-label="L'Observatoire">
+  <p class="lancement">Lancement décembre 2026</p>
+  <p class="titre">L'Observatoire</p>
+  <p class="structures"><span>de</span> Voix Locales <b>&amp;</b> du Collectif nos services publics</p>
+  <div class="logos"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
+</div>
 <header>
   <div class="eyebrow">Éducation · données DEPP et SIES</div>
   <h1>Écoles publiques : 49 171 en 2009, 42 396 en 2025 ; étudiants du privé : +60,1 % entre 2015-16 et 2025-26, contre +8,8 % dans le public</h1>

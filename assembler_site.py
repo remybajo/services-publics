@@ -6,6 +6,7 @@ Usage : python3 assembler_site.py
 """
 import os
 import re
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # modules du projet
@@ -26,6 +27,18 @@ STYLE_MENU = """<style>
 .menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .menu-site a[aria-current="page"] { color: var(--alerte, var(--ink)); text-decoration: underline; text-underline-offset: 4px; }
+.encart-obs { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 26px 20px; margin: 0 0 8px; border-radius: 14px; background: #2f5d5f; color: #fff; }
+.encart-obs p { margin: 0; max-width: none; color: #fff; }
+.encart-obs .lancement { font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.encart-obs .titre { font-size: clamp(28px, 5vw, 40px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; }
+.encart-obs .structures { font-size: 18px; font-weight: 700; line-height: 1.35; }
+.encart-obs .structures span { font-weight: 400; }
+.encart-obs .structures b { color: #f0a552; }
+.encart-obs .logos { display: inline-flex; align-items: center; gap: 18px; padding: 12px 22px; border-radius: 14px; background: #fff; color: #4a5565; font-size: 18px; font-weight: 600; }
+.encart-obs .logos img { display: block; width: auto; max-width: 170px; }
+.encart-obs .logos .vl { height: 42px; }
+.encart-obs .logos .nsp-logo { height: 62px; }
+@media print { .encart-obs { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
 .menu-site .marque { color: var(--ink); margin-right: 8px; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .carte { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--ring); color: var(--ink); text-decoration: none; }
@@ -36,13 +49,23 @@ STYLE_MENU = """<style>
 </style>"""
 
 
+# Encart commun : l'observatoire est porté par les deux structures (logos dans ressources/)
+ENCART = """<div class="encart-obs" role="note" aria-label="L'Observatoire">
+  <p class="lancement">Lancement décembre 2026</p>
+  <p class="titre">L'Observatoire</p>
+  <p class="structures"><span>de</span> Voix Locales <b>&amp;</b> du Collectif nos services publics</p>
+  <div class="logos"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
+</div>"""
+RESSOURCES = ["favicon.ico", "logo-voix-locales.svg", "logo-nos-services-publics.svg"]
+
+
 def menu(courante):
     def lien(f, lib, classe=""):
         actif = ' aria-current="page"' if f == courante else ""
         return f'<a{classe} href="{f}"{actif}>{lib}</a>'
     liens = ([lien("index.html", "Services publics", ' class="marque"')] + [lien(f, lib) for f, _, lib in PAGES]
              + [lien("presse.html", "Presse"), lien("methode.html", "Méthode")])
-    return '<nav class="menu-site" aria-label="Thèmes">' + "".join(liens) + "</nav>"
+    return '<nav class="menu-site" aria-label="Thèmes">' + "".join(liens) + "</nav>" + ENCART
 
 
 def ajouter_menu(html, fichier, titre="", description=""):
@@ -112,11 +135,13 @@ def main():
         t += K.meta_partage(nom, "Services publics : " + dict(zip(autres, ("dossier de presse", "méthode et sources", "corrections")))[nom], "Chiffres sur les services publics en France, avec leur source, leur période et leurs limites.") + STYLE_MENU
         with open(os.path.join(SORTIE, nom), "w", encoding="utf-8") as f:
             f.write(fonction(t, menu(nom)))
-    fichiers = {"robots.txt": K.robots(), "sitemap.xml": K.sitemap(["index.html"] + [p for p, _, _ in PAGES] + list(autres)), "favicon.svg": K.FAVICON}
+    fichiers = {"robots.txt": K.robots(), "sitemap.xml": K.sitemap(["index.html"] + [p for p, _, _ in PAGES] + list(autres))}
     for nom, contenu in fichiers.items():
         with open(os.path.join(SORTIE, nom), "w", encoding="utf-8") as f:
             f.write(contenu)
-    print("presse, méthode, corrections, robots.txt, sitemap.xml, favicon.svg")
+    for nom in RESSOURCES:
+        shutil.copyfile(os.path.join("ressources", nom), os.path.join(SORTIE, nom))
+    print("presse, méthode, corrections, robots.txt, sitemap.xml, favicon et logos")
 
 
 if __name__ == "__main__":
