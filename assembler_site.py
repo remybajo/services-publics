@@ -28,14 +28,8 @@ CLAIR = ("--bg: #f7f4ee; --surface: #ffffff; --ink: #1f2a2e; --ink-2: #566169; -
          " --s1: #1e5b5e; --s2: #d9822b; --s3: #7a4e8c; --s4: #2f6f9f; --s5: #e0a526; --s6: #b5577f; --dim: #b9b3a8; --accent-wash: #dcebea;"
          " --warn: #c8553d; --alerte: #a05a18; --alerte-fond: #fbf0e2; --sur-alerte: #ffffff;"
          " --c0: #dcebea; --c1: #a9cbcb; --c2: #6fa3a5; --c3: #3a7a7d; --c4: #174749; --c-vide: #dfdad0; --c-trait: #ffffff;")
-SOMBRE = ("--bg: #12191b; --surface: #1a2427; --ink: #f4f1ea; --ink-2: #c5cdd0; --muted: #93a0a4; --grid: #2b373a; --axis: #3b484c; --ring: #324044;"
-          " --s1: #5fb3b0; --s2: #e8a25a; --s3: #b08cc2; --s4: #6fa8d6; --s5: #e8bd55; --s6: #d58aaa; --dim: #566166; --accent-wash: #1d3a3b;"
-          " --warn: #e0806a; --alerte: #e8a25a; --alerte-fond: #3a2a18; --sur-alerte: #12191b;"
-          " --c0: #1d3a3b; --c1: #2c5c5e; --c2: #438486; --c3: #74b5b5; --c4: #b9e0dd; --c-vide: #333d41; --c-trait: #12191b;")
 STYLE_MENU = """<style>
-:root { """ + CLAIR + """ }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { """ + SOMBRE + """ } }
-:root[data-theme="dark"] { """ + SOMBRE + """ }
+:root { color-scheme: light; """ + CLAIR + """ }
 .carte .choix button[aria-pressed="true"], .b.st0 { color: var(--sur-alerte) !important; }
 .menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
@@ -52,6 +46,8 @@ STYLE_MENU = """<style>
 .encart-obs .logos .vl { height: 42px; }
 .encart-obs .logos .nsp-logo { height: 62px; }
 @media print { .encart-obs { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.menu-site .retour { color: var(--s1); }
+.menu-site .retour:hover { text-decoration: underline; text-underline-offset: 4px; }
 .menu-site .marque { color: var(--ink); margin-right: 8px; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .carte { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--ring); color: var(--ink); text-decoration: none; }
@@ -62,12 +58,13 @@ STYLE_MENU = """<style>
 </style>"""
 
 
+VOIX_LOCALES = "https://voixlocales.fr/"
 # Encart commun : l'observatoire est porté par les deux structures (logos dans ressources/)
 ENCART = """<div class="encart-obs" role="note" aria-label="L'Observatoire">
   <p class="lancement">Lancement décembre 2026</p>
   <p class="titre">L'Observatoire</p>
   <p class="structures"><span>de</span> Voix Locales <b>&amp;</b> du Collectif nos services publics</p>
-  <div class="logos"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
+  <div class="logos"><a href="https://voixlocales.fr/"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"></a><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
 </div>"""
 RESSOURCES = ["favicon.ico", "logo-voix-locales.svg", "logo-nos-services-publics.svg"]
 
@@ -76,7 +73,8 @@ def menu(courante):
     def lien(f, lib, classe=""):
         actif = ' aria-current="page"' if f == courante else ""
         return f'<a{classe} href="{f}"{actif}>{lib}</a>'
-    liens = ([lien("index.html", "Services publics", ' class="marque"')] + [lien(f, lib) for f, _, lib in PAGES]
+    liens = ([f'<a class="retour" href="{VOIX_LOCALES}">← Retour à Voix Locales</a>']
+             + [lien("index.html", "Services publics", ' class="marque"')] + [lien(f, lib) for f, _, lib in PAGES]
              + [lien("presse.html", "Presse"), lien("methode.html", "Méthode")])
     return '<nav class="menu-site" aria-label="Thèmes">' + "".join(liens) + "</nav>" + ENCART
 
@@ -90,6 +88,12 @@ def ajouter_menu(html, fichier, titre="", description=""):
         html = html.replace('<div class="tbl"><table id="tdep">', lien + '<div class="tbl"><table id="tdep">', 1)
     i = html.rindex("</div>\n</body>")
     return html[:i] + K.pied() + "\n" + html[i:]
+
+
+def clair(html):
+    """Impose le thème clair (les styles des rapports prévoient un mode sombre, retiré du site)."""
+    assert '<html lang="fr">' in html
+    return html.replace('<html lang="fr">', '<html lang="fr" data-theme="light">', 1)
 
 
 def texte(motif, html):
@@ -106,7 +110,7 @@ def main():
         titre = f"{libelle} : {texte(r'<h1>(.*?)</h1>', html)}"
         description = texte(r'<p class="lead">(.*?)</p>', html)[:200]
         with open(os.path.join(SORTIE, fichier), "w", encoding="utf-8") as f:
-            f.write(ajouter_menu(html, fichier, titre, description))
+            f.write(clair(ajouter_menu(html, fichier, titre, description)))
         tab = K.tableau_csv(html)
         if tab:
             with open(os.path.join(SORTIE, "donnees", f"{fichier[:-5]}_departements.csv"), "w", encoding="utf-8", newline="") as f:
@@ -139,7 +143,7 @@ def main():
 </html>
 """)
     with open(os.path.join(SORTIE, "index.html"), "w", encoding="utf-8") as f:
-        f.write(accueil)
+        f.write(clair(accueil))
     print("index.html <- page d'accueil")
     # Pages d'accompagnement, fichiers de partage et de référencement
     autres = {"presse.html": K.page_presse, "methode.html": K.page_methode, "corrections.html": K.page_corrections}
@@ -147,7 +151,7 @@ def main():
         t = re.sub(r"<title>.*?</title>", f"<title>{dict(zip(autres, ('Dossier de presse', 'Méthode et sources', 'Corrections')))[nom]} · Services publics</title>", tete_site)
         t += K.meta_partage(nom, "Services publics : " + dict(zip(autres, ("dossier de presse", "méthode et sources", "corrections")))[nom], "Chiffres sur les services publics en France, avec leur source, leur période et leurs limites.") + STYLE_MENU
         with open(os.path.join(SORTIE, nom), "w", encoding="utf-8") as f:
-            f.write(fonction(t, menu(nom)))
+            f.write(clair(fonction(t, menu(nom))))
     fichiers = {"robots.txt": K.robots(), "sitemap.xml": K.sitemap(["index.html"] + [p for p, _, _ in PAGES] + list(autres))}
     for nom, contenu in fichiers.items():
         with open(os.path.join(SORTIE, nom), "w", encoding="utf-8") as f:

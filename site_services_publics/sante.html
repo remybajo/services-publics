@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -161,9 +161,7 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 <meta name="twitter:description" content="Les moyens de l&#x27;hôpital et l&#x27;accès aux soins en France, d&#x27;après les statistiques publiques. Sur la même période, les places d&#x27;hospitalisation partielle augmentent de 23 449. Chaque chiffre vient d&#x27;une">
 <meta name="twitter:image" content="https://observatoire.voixlocales.fr/partage.png">
 <style>
-:root { --bg: #f7f4ee; --surface: #ffffff; --ink: #1f2a2e; --ink-2: #566169; --muted: #646e74; --grid: #e9e4da; --axis: #c9c2b5; --ring: #e3ddd2; --s1: #1e5b5e; --s2: #d9822b; --s3: #7a4e8c; --s4: #2f6f9f; --s5: #e0a526; --s6: #b5577f; --dim: #b9b3a8; --accent-wash: #dcebea; --warn: #c8553d; --alerte: #a05a18; --alerte-fond: #fbf0e2; --sur-alerte: #ffffff; --c0: #dcebea; --c1: #a9cbcb; --c2: #6fa3a5; --c3: #3a7a7d; --c4: #174749; --c-vide: #dfdad0; --c-trait: #ffffff; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #12191b; --surface: #1a2427; --ink: #f4f1ea; --ink-2: #c5cdd0; --muted: #93a0a4; --grid: #2b373a; --axis: #3b484c; --ring: #324044; --s1: #5fb3b0; --s2: #e8a25a; --s3: #b08cc2; --s4: #6fa8d6; --s5: #e8bd55; --s6: #d58aaa; --dim: #566166; --accent-wash: #1d3a3b; --warn: #e0806a; --alerte: #e8a25a; --alerte-fond: #3a2a18; --sur-alerte: #12191b; --c0: #1d3a3b; --c1: #2c5c5e; --c2: #438486; --c3: #74b5b5; --c4: #b9e0dd; --c-vide: #333d41; --c-trait: #12191b; } }
-:root[data-theme="dark"] { --bg: #12191b; --surface: #1a2427; --ink: #f4f1ea; --ink-2: #c5cdd0; --muted: #93a0a4; --grid: #2b373a; --axis: #3b484c; --ring: #324044; --s1: #5fb3b0; --s2: #e8a25a; --s3: #b08cc2; --s4: #6fa8d6; --s5: #e8bd55; --s6: #d58aaa; --dim: #566166; --accent-wash: #1d3a3b; --warn: #e0806a; --alerte: #e8a25a; --alerte-fond: #3a2a18; --sur-alerte: #12191b; --c0: #1d3a3b; --c1: #2c5c5e; --c2: #438486; --c3: #74b5b5; --c4: #b9e0dd; --c-vide: #333d41; --c-trait: #12191b; }
+:root { color-scheme: light; --bg: #f7f4ee; --surface: #ffffff; --ink: #1f2a2e; --ink-2: #566169; --muted: #646e74; --grid: #e9e4da; --axis: #c9c2b5; --ring: #e3ddd2; --s1: #1e5b5e; --s2: #d9822b; --s3: #7a4e8c; --s4: #2f6f9f; --s5: #e0a526; --s6: #b5577f; --dim: #b9b3a8; --accent-wash: #dcebea; --warn: #c8553d; --alerte: #a05a18; --alerte-fond: #fbf0e2; --sur-alerte: #ffffff; --c0: #dcebea; --c1: #a9cbcb; --c2: #6fa3a5; --c3: #3a7a7d; --c4: #174749; --c-vide: #dfdad0; --c-trait: #ffffff; }
 .carte .choix button[aria-pressed="true"], .b.st0 { color: var(--sur-alerte) !important; }
 .menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
@@ -180,6 +178,8 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 .encart-obs .logos .vl { height: 42px; }
 .encart-obs .logos .nsp-logo { height: 62px; }
 @media print { .encart-obs { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+.menu-site .retour { color: var(--s1); }
+.menu-site .retour:hover { text-decoration: underline; text-underline-offset: 4px; }
 .menu-site .marque { color: var(--ink); margin-right: 8px; }
 .cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
 .carte { display: grid; gap: 8px; align-content: start; padding: 18px; border-radius: 12px; background: var(--surface); border: 1px solid var(--ring); color: var(--ink); text-decoration: none; }
@@ -198,11 +198,11 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 </style>
 </head>
 <body>
-<div class="wrap"><nav class="menu-site" aria-label="Thèmes"><a class="marque" href="index.html">Services publics</a><a href="mobilisations.html">Mobilisations depuis le 1er septembre</a><a href="sante.html" aria-current="page">Santé</a><a href="transports.html">Transports</a><a href="poste.html">La Poste</a><a href="logement.html">Logement</a><a href="education.html">Éducation</a><a href="territoires.html">Territoires</a><a href="presse.html">Presse</a><a href="methode.html">Méthode</a></nav><div class="encart-obs" role="note" aria-label="L'Observatoire">
+<div class="wrap"><nav class="menu-site" aria-label="Thèmes"><a class="retour" href="https://voixlocales.fr/">← Retour à Voix Locales</a><a class="marque" href="index.html">Services publics</a><a href="mobilisations.html">Mobilisations depuis le 1er septembre</a><a href="sante.html" aria-current="page">Santé</a><a href="transports.html">Transports</a><a href="poste.html">La Poste</a><a href="logement.html">Logement</a><a href="education.html">Éducation</a><a href="territoires.html">Territoires</a><a href="presse.html">Presse</a><a href="methode.html">Méthode</a></nav><div class="encart-obs" role="note" aria-label="L'Observatoire">
   <p class="lancement">Lancement décembre 2026</p>
   <p class="titre">L'Observatoire</p>
   <p class="structures"><span>de</span> Voix Locales <b>&amp;</b> du Collectif nos services publics</p>
-  <div class="logos"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
+  <div class="logos"><a href="https://voixlocales.fr/"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"></a><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
 </div>
 <header>
   <div class="eyebrow">Services publics de santé · données DREES</div>
