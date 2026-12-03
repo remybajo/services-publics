@@ -10,7 +10,8 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # modules du projet
-from graphiques_svg import STYLE_MILITANT, alleger_limites, barres_h, casse_en_chiffres, d, lecture, limite, n  # noqa: E402
+from analyses_nsp import STYLE_NSP, encadre, fiche  # noqa: E402
+from graphiques_svg import STYLE_MILITANT, barres_h, d, n  # noqa: E402
 from cartes_svg import STYLE_CARTE, carte_departements, section_carte  # noqa: E402
 
 FICHE = "donnees_propres/territoires/chiffres_territoires.json"
@@ -50,17 +51,12 @@ top = C["classement_cumul"]
 RB = C["robustesse"]
 maxi = top[0]["nb_defavorables"]
 tetes = [o["nom"] for o in top if o["nb_defavorables"] == maxi]
-s_carte = section_carte("La carte", f"{C['nb_au_moins_3']} départements parmi les plus mal placés pour au moins trois indicateurs sur {NB}", carte_departements("carte-territoires", cartes, "Carte du cumul des indicateurs défavorables par département"), f"""
-  <p class="take">Sur {C['nb_departements_classes']} départements, <strong>{C['nb_au_moins_3']}</strong> figurent dans le cinquième le plus défavorable pour au moins trois des {NB} indicateurs retenus, et {C['nb_au_moins_4']} pour au moins quatre. À l'inverse, {C['nb_aucun']} n'y figurent pour aucun.</p>
-  <p>En tête : {' et '.join(tetes)} ({maxi} indicateurs sur {NB}).</p>
-  <p>Survolez ou touchez un département pour lire sa valeur ; les boutons affichent chaque indicateur séparément. Plus la teinte est foncée, plus la situation est défavorable.</p>
-  {lecture(f"les écarts ne se répartissent pas au hasard : {' et '.join(tetes)} figurent parmi les départements les plus mal placés pour {maxi} des {NB} indicateurs.")}
-  {limite(f"comptage construit pour ce rapport, non pondéré : par construction, un cinquième des départements est « défavorable » pour chaque indicateur ; le cumul mesure donc des écarts entre départements, pas un niveau absolu de service. Les indicateurs portent sur des périodes et des champs différents. Départements disposant d'au moins {C['min_indicateurs']} indicateurs ({', '.join(C['departements_non_classes'])} non classé).")}""")
+s_carte = section_carte("La carte", f"{C['nb_au_moins_3']} départements parmi les plus mal placés pour au moins trois indicateurs sur {NB}", carte_departements("carte-territoires", cartes, "Carte du cumul des indicateurs défavorables par département"), "")
+s_carte = fiche(s_carte, [f"Nombre d'indicateurs (sur {NB}) pour lesquels le département est dans le cinquième le plus défavorable ; les boutons affichent chaque indicateur. Source : cumul de sept indicateurs repris des pages thématiques (DREES, Insee, La Poste, DEPP, SDES, SNCF)."], "carte_cumul")
 
 # --- 2. Le classement ---------------------------------------------------------------------------
 g_cl = barres_h([(o["nom"], o["nb_defavorables"]) for o in top], lambda v: n(v),
                 f"Nombre d'indicateurs (sur {NB}) où le département est dans le cinquième le plus défavorable", couleur="var(--alerte)", vmax=NB)
-rep = C["repartition_cumul"]
 s_cl = f"""
 <section>
   <h3>0 · Les cumuls</h3>
@@ -68,11 +64,11 @@ s_cl = f"""
   <div class="row">
     <div class="chart">{g_cl}</div>
     <div class="note">
-  <p class="take">Répartition des {C['nb_departements_classes']} départements : {rep['0']} ne sont dans le cinquième le plus défavorable pour aucun indicateur, {rep['1']} pour un seul, {rep['2']} pour deux, <strong>{C['nb_au_moins_3']} pour trois ou plus</strong>.</p>
-  {limite("à nombre égal d'indicateurs, les départements sont rangés par numéro : l'ordre à l'intérieur d'un même groupe n'a pas de sens.")}
     </div>
   </div>
 </section>"""
+
+s_cl = fiche(s_cl, [f"Nombre d'indicateurs sur {NB}. Source : cumul de sept indicateurs repris des pages thématiques."], "cumuls")
 
 # --- 3. Les écarts, indicateur par indicateur ---------------------------------------------------------
 lignes_ind = "".join(
@@ -89,7 +85,8 @@ s_ecarts = f"""
     <thead><tr><th>Thème</th><th>Indicateur</th><th class="num">Département le plus défavorable</th><th class="num">Département médian</th><th class="num">Département le plus favorable</th><th class="num">Départements couverts</th></tr></thead>
     <tbody>{lignes_ind}</tbody>
   </table></div>
-  {limite("valeurs reprises des cinq rapports thématiques, où figurent leurs sources, leurs dates et leurs limites (lien dans la première colonne). Médiane : la moitié des départements est au-dessus, l'autre moitié en dessous.")}
+  <p class="source">Source : valeurs reprises des pages thématiques du site (lien dans la première colonne).</p>
+  {encadre("ecarts")}
 </section>"""
 
 # --- 4. Tableau par département ------------------------------------------------------------------
@@ -148,40 +145,11 @@ tableau = f"""
 
 # --- Synthèse, méthode, assemblage ----------------------------------------------------------------
 par_cle = {i["cle"]: i for i in IND}
-
-
-def extreme(cle):
-    i = par_cle[cle]
-    return (f"{i['plus_defavorable']['nom']} : {fmt(i)(i['plus_defavorable']['valeur'])} ; "
-            f"{i['plus_favorable']['nom']} : {fmt(i)(i['plus_favorable']['valeur'])}")
-
-
-casse = casse_en_chiffres("En chiffres", [
-    f"<strong>{C['nb_au_moins_3']} départements</strong> sur {C['nb_departements_classes']} sont parmi les plus mal placés pour au moins trois indicateurs sur {NB} ; {C['nb_aucun']} ne le sont pour aucun.",
-    f"Déserts médicaux, part des habitants en commune sous-dotée en généralistes : <strong>{extreme('sous_dotee')}</strong>.",
-    f"Bureaux de poste, évolution en dix ans : <strong>{extreme('bureaux_poste')}</strong>.",
-    f"Écoles publiques, évolution depuis 2009 : <strong>{extreme('ecoles')}</strong>.",
-    f"Gares sans guichet : <strong>{extreme('guichets')}</strong>.",
-], note="Chaque indicateur est détaillé, sourcé et assorti de ses limites dans le rapport thématique correspondant ; le cumul est un comptage construit pour ce rapport, dont la méthode est décrite plus bas.")
-
-fiab = f"""
-<section id="fiabilite">
-  <h3>0 · Méthode</h3>
-  <h2>Comment le cumul est calculé</h2>
-  <div class="tbl"><table>
-    <tr><th>Étape</th><th>Règle</th><th>Conséquence</th></tr>
-    <tr><td>Indicateurs</td><td>{NB} indicateurs départementaux repris sans recalcul des cinq rapports vérifiés</td><td>Mêmes sources et mêmes limites que ces rapports</td></tr>
-    <tr><td>Cinquième le plus défavorable</td><td>Pour chaque indicateur, les départements au moins aussi mal placés que celui du rang correspondant à un cinquième de l'effectif (ex æquo inclus)</td><td>Par construction, environ un département sur cinq pour chaque indicateur : le cumul mesure des écarts, pas un niveau absolu</td></tr>
-    <tr><td>Cumul</td><td>Nombre d'indicateurs pour lesquels le département est dans ce cinquième ; aucun poids</td><td>Un indicateur de santé compte autant qu'un indicateur de transport</td></tr>
-    <tr><td>Couverture</td><td>Logement : France métropolitaine ; gares : hors Île-de-France, Corse et outre-mer, départements d'au moins 10 gares ; classement limité aux départements disposant d'au moins {C['min_indicateurs']} indicateurs</td><td>{', '.join(C['departements_non_classes'])} non classé ; l'outre-mer et l'Île-de-France sont classés sur moins d'indicateurs</td></tr>
-    <tr><td>Périodes</td><td>Les indicateurs ne portent pas sur les mêmes années (2009 à 2026 selon les sources)</td><td>Le cumul n'est pas une évolution datée</td></tr>
-      <tr><td>Robustesse</td><td>Même comptage avec le quart le plus défavorable : {len(RB['quart_au_moins_3'])} départements à au moins 3 indicateurs, dont les {RB['quart_communs']} du groupe de référence ; rang moyen sur les indicateurs disponibles : {RB['rang_moyen_communs']} des {len(RB['groupe_quintile'])} restent parmi les {len(RB['groupe_quintile'])} premiers (entrent {', '.join(RB['hors_groupe_rang_moyen'])} ; sortent {', '.join(RB['groupe_absents_rang_moyen'])})</td><td>Le groupe dépend peu du seuil retenu ; sa composition exacte varie selon la méthode</td></tr>
-  </table></div>
-</section>"""
 sources = """
 <section>
   <h3>Sources</h3>
   <p>Fiches de chiffres vérifiées des rapports santé (DREES), La Poste (Insee, La Poste), éducation (DEPP), logement (SDES) et transports (SNCF), détaillées dans chacun de ces rapports. Fond de carte : contours administratifs 2024 (Etalab, Licence Ouverte).</p>
+  <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
   <p>Calculs rejouables : <code>calculer_chiffres_territoires.py</code> puis <code>generer_rapport_territoires.py</code>.</p>
 </section>"""
 tuiles = f"""
@@ -197,15 +165,14 @@ entete = f"""
   <h1>Sept indicateurs de services publics : {C['nb_au_moins_3']} départements parmi les plus mal placés pour au moins trois d'entre eux</h1>
   <p class="lead">Les cinq rapports de ce site mesurent chacun un service public. Croisés département par département, sept indicateurs (des niveaux et des évolutions, sur des périodes allant de 2009 à 2026) montrent des écarts entre départements, pas des reculs : pour chaque indicateur, un cinquième des départements est par construction classé parmi les plus mal placés. Avec le quart le plus mal placé au lieu du cinquième, les {len(RB['groupe_quintile'])} départements restent tous dans le groupe ; avec le rang moyen, {RB['rang_moyen_communs']} des {len(RB['groupe_quintile'])} restent parmi les {len(RB['groupe_quintile'])} premiers. Chaque chiffre vient des rapports thématiques et peut y être vérifié.</p>
   {tuiles}
-</header>""" + casse
+</header>"""
 
 sommaire = ('<nav class="sommaire" aria-label="Sommaire"><a href="#carte">La carte</a><a href="#ecarts">Les écarts</a>'
-            '<a href="#departements">Votre département</a><a href="#fiabilite">Méthode</a></nav>')
-corps = s_cl + s_ecarts + tableau + fiab
+            '<a href="#departements">Votre département</a></nav>')
+corps = s_cl + s_ecarts + tableau
 compteur = iter(range(1, 100))
 corps = re.sub(r"<h3>\d+ · ", lambda _: f"<h3>{next(compteur)} · ", corps)
-corps = alleger_limites(corps)  # version presse : limites repliables, jamais supprimées
-carte_haut = alleger_limites(re.sub(r"<h3>0 · ", "<h3>", s_carte))  # carte en tête de page, juste après l'en-tête
+carte_haut = re.sub(r"<h3>0 · ", "<h3>", s_carte)  # carte en tête de page, juste après l'en-tête
 entete = entete.replace("</header>", "</header>" + carte_haut, 1)
 
 STYLE_SUPPL = """<style>
@@ -222,7 +189,7 @@ tete = re.sub(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", tete
 tete = re.sub(r"<title>.*?</title>", "<title>Services publics : les fractures territoriales</title>", tete)
 html = ('<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n</head>\n<body>\n<div class=\"wrap\">"
+        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n" + STYLE_NSP + "\n</head>\n<body>\n<div class=\"wrap\">"
         + entete + sommaire + corps + sources + "\n</div>\n</body>\n</html>\n")
 with open(SORTIE, "w", encoding="utf-8") as f:
     f.write(html)

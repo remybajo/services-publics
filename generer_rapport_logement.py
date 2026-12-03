@@ -10,9 +10,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # modules du projet
-from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, casse_en_chiffres, courbes, d, lecture,  # noqa: E402
+from analyses_nsp import STYLE_NSP, fiche  # noqa: E402
+from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, courbes, d, lecture,  # noqa: E402
                             limite, n, pct, section)
-from graphiques_svg import alleger_limites, barres_divergentes, limite  # noqa: E402
+from graphiques_svg import barres_divergentes, limite  # noqa: E402
 CP = json.load(open("donnees_propres/comparaisons/chiffres_comparaisons.json", encoding="utf-8"))  # comparaisons : population, Europe, OCDE
 from cartes_svg import STYLE_CARTE, carte_departements, section_carte  # noqa: E402
 
@@ -169,36 +170,14 @@ tableau = f"""
 </script>"""
 
 # --- Synthèse, fiabilité, sources, assemblage ----------------------------------------------------
-casse = casse_en_chiffres("En chiffres", [
-    f"<strong>{pct(PA['mises_en_service_vs_pic']['pct'])}</strong> de logements sociaux mis en service en {der['annee_mise_en_service']} par rapport à {pic['annee_mise_en_service']} ({n(pic['valeur'])} → {n(der['valeur'])}, France métropolitaine), {pct(CP['logement']['mises_en_service_pour_10000']['pct'])} par habitant par rapport à {pic['annee_mise_en_service']}, année la plus haute de la période ; en moyenne annuelle (2022-2024 contre 2013-2015), baisse dans {DE['deps_mises_en_service_en_baisse']} départements sur {len(DE['departements'])}.",
-    f"En {s25['annee_des_sorties']}, en France métropolitaine, <strong>{n(s25['demolitions_et_ventes_occupant_et_autres'])} logements sociaux</strong> démolis ou vendus à leur occupant ou à d'autres acquéreurs, soit {d(s25['pour_100_mises_en_service'], 0)} pour 100 mis en service.",
-    f"<strong>{md(-AI['montant_2017_2025']['ecart'])}</strong> d'aides personnelles au logement en moins entre 2017 et {sa[-1]['annee']} (France entière, euros courants), et {n(-AI['beneficiaires_2017_2025']['ecart_milliers'])} milliers de bénéficiaires en moins.",
-    f"<strong>{n(-CA['foyers']['ecart'])} foyers</strong> aidés de moins par les Caf entre mars 2017 et mars 2026 (France entière) ; baisse dans {CA['territoires_en_baisse']} territoires sur {CA['nb_territoires']}.",
-    f"<strong>{n(sd['deficitaires_marquees'])} communes</strong> sur {n(sd['communes_sru'])} déficitaires au sens de la loi SRU (inventaire {sd['millesime']}, France entière), dont {n(sd['carencees'])} carencées.",
-], note=f"Le parc social continue toutefois de croître ({pct(PA['parc']['pct'])} depuis 2013, rupture de série en 2023 ; {n(PA['hausse_parc_derniere_annee'])} logements de plus en un an). Les mises en service progressent en {se[-2]['annee_mise_en_service']} et {der['annee_mise_en_service']} ({n(se[-3]['mises_en_service'])} → {n(der['valeur'])}) sans retrouver leur niveau du milieu des années 2010. Chaque chiffre est détaillé, sourcé et assorti de ses limites dans la suite du rapport.")
 
-fiab = f"""
-<section id="fiabilite">
-  <h3>0 · Fiabilité</h3>
-  <h2>Ce qu'il faut garder en tête</h2>
-  <div class="tbl"><table>
-    <tr><th>Donnée</th><th>Limite</th><th>Conséquence</th></tr>
-    <tr><td>Parc social (RPLS)</td><td>Rupture de série en 2023 (−2 012 logements) ; années antérieures non recalculées ; départements d'outre-mer absents de l'onglet départemental</td><td>Évolutions 2013-2025 à lire avec cette réserve ; chiffres de France métropolitaine</td></tr>
-    <tr><td>Mises en service</td><td>Comprennent constructions, achats sur plan et acquisitions</td><td>Ne pas parler de « constructions »</td></tr>
-    <tr><td>Ventes et démolitions</td><td>Deux années ; « autre vente » non définie par la source</td><td>Pas de tendance ; pas de « ventes au privé »</td></tr>
-    <tr><td>Loi SRU</td><td>Définition de « déficitaire » variable selon les millésimes ; périmètre changeant ; {len(sans)} communes sans indication</td><td>Un seul millésime présenté ; pas d'évolution du nombre de communes déficitaires</td></tr>
-    <tr><td>Aides personnelles (compte du logement)</td><td>Euros courants ; causes des évolutions non documentées</td><td>Pas de calcul en euros constants</td></tr>
-    <tr><td>Aides au logement (Cnaf)</td><td>Allocataires des Caf ; département de résidence ; mois de décembre incomplets certaines années</td><td>Comparaison des seuls mois de mars</td></tr>
-    <tr><td>Absent des données ouvertes</td><td>Demande de logement social et délais d'attente, droit au logement opposable, hébergement d'urgence (pas de données ouvertes nationales trouvées) ; expulsions non traitées</td><td>Non traités dans ce rapport</td></tr>
-      <tr><td>Rapport à la population (Insee)</td><td>Estimations de population au 1er janvier, années récentes provisoires</td><td>Ratios par habitant susceptibles de légères révisions</td></tr>
-  </table></div>
-</section>"""
 date = open("donnees_brutes/logement/date_telechargement.txt", encoding="utf-8").read().strip()
 sources = f"""
 <section>
   <h3>Sources</h3>
   <p>Service des données et études statistiques (SDES, ministère de la Transition écologique ; licence ouverte selon les <a href="https://www.statistiques.developpement-durable.gouv.fr/mentions-legales">mentions légales du site du SDES</a>) : répertoire des logements locatifs des bailleurs sociaux (RPLS), résultats au 1er janvier 2024 et 2025 ; compte du logement 2025, séries longues des aides 1984-2025. Ministère chargé du logement : inventaire des communes soumises à la loi SRU, millésimes 2023 à 2026 (data.gouv.fr, Licence Ouverte). Caisse nationale des allocations familiales : aides au logement par département et type de parc (data.caf.fr, Licence Ouverte). Téléchargement du {date}.</p>
   <p>Population : Insee, estimations localisées de population au 1er janvier (Licence Ouverte).</p>
+  <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
   <p>Calculs rejouables : <code>calculer_chiffres_comparaisons.py</code> (comparaisons), <code>nettoyer_logement.py</code>, <code>calculer_chiffres_logement.py</code> puis <code>generer_rapport_logement.py</code>.</p>
 </section>"""
 bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon en cours de vérification</strong> : '
@@ -206,7 +185,6 @@ bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon
 tuiles = f"""
   <div class="tiles">
     <div class="tile"><div class="v">{pct(PA['mises_en_service_vs_pic']['pct'])}</div><div class="l">de logements sociaux mis en service ({pic['annee_mise_en_service']}-{der['annee_mise_en_service']}, métropole)</div></div>
-    <div class="tile"><div class="v">{d(s25['pour_100_mises_en_service'], 0)}</div><div class="l">logements démolis ou vendus (hors ventes entre bailleurs) pour 100 mis en service ({s25['annee_des_sorties']}, métropole)</div></div>
     <div class="tile"><div class="v">−{md(-AI['montant_2017_2025']['ecart'])}</div><div class="l">d'aides personnelles au logement (2017-{sa[-1]['annee']}, France entière, euros courants)</div></div>
     <div class="tile"><div class="v">{n(sd['deficitaires_marquees'])}</div><div class="l">communes déficitaires au sens de la loi SRU (inventaire {sd['millesime']}, France entière)</div></div>
   </div>"""
@@ -214,10 +192,10 @@ entete = f"""
 <header>
   <div class="eyebrow">Logement social et aides au logement · données SDES, ministère du Logement, Cnaf</div>
   <h1>{n(der['valeur'])} logements sociaux mis en service en {der['annee_mise_en_service']}, contre {n(pic['valeur'])} en {pic['annee_mise_en_service']}</h1>
-  <p class="lead">Le logement social et les aides au logement d'après les données publiques. Deux constats distincts, sans lien de cause établi entre eux : la production de logements sociaux a reculé depuis {pic['annee_mise_en_service']} ; les aides personnelles au logement ont baissé de {md(-AI['montant_2017_2025']['ecart'])} entre 2017 et {sa[-1]['annee']}, en euros courants (avant prise en compte de l'inflation). Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; chaque graphique est accompagné de ses limites.</p>
+  <p class="lead">Le logement social et les aides au logement d'après les données publiques. Deux constats distincts, sans lien de cause établi entre eux : la production de logements sociaux a reculé depuis {pic['annee_mise_en_service']} ; les aides personnelles au logement ont baissé de {md(-AI['montant_2017_2025']['ecart'])} entre 2017 et {sa[-1]['annee']}, en euros courants (avant prise en compte de l'inflation). Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
   {bandeau}
   {tuiles}
-</header>""" + casse
+</header>"""
 
 
 # --- Carte par département (mêmes valeurs que le tableau « Votre département ») ----------------------------
@@ -249,19 +227,18 @@ def partie(ident, titre, intro):
     return f'<div class="partie" id="{ident}"><div class="eyebrow">{titre}</div><p class="lead">{intro}</p></div>'
 
 
+# Graphiques retenus et analyses du collectif (EDR-030) ; les autres sections restent calculées mais ne sont pas affichées
 PARTIES = [
-    ("construire", "Construire", "Combien de logements sociaux arrivent chaque année.", [s_mes, s_hab, s_dep]),
-    ("sortir", "Vendre et démolir", "Les logements qui quittent le parc social.", [s_sort]),
-    ("sru", "La loi SRU", "Les communes déficitaires au regard de la loi SRU.", [s_sru]),
-    ("aides", "Aider les locataires", "Les aides personnelles au logement.", [s_aides, s_caf]),
+    ("construire", "Construire", "Combien de logements sociaux arrivent chaque année.", [fiche(s_mes, ["Source : SDES, répertoire des logements locatifs des bailleurs sociaux (RPLS).", "<strong>Clé de lecture :</strong> nombre de logements sociaux mis en service par an (en milliers), France métropolitaine."], "production")]),
+    ("sru", "La loi SRU", "Les communes déficitaires au regard de la loi SRU.", [fiche(s_sru, [f"Communes déficitaires, inventaire {sd['millesime']}, par département. Source : ministère chargé du logement, inventaire des communes soumises à la loi SRU."], "sru")]),
+    ("aides", "Aider les locataires", "Les aides personnelles au logement.", [fiche(s_aides, ["Source : SDES, compte du logement 2025 (séries longues des aides).", f"<strong>Clé de lecture :</strong> en euros courants, les aides personnelles baissent de {md(-AI['montant_2017_2025']['ecart'])} entre 2017 et {sa[-1]['annee']}."], "aides")]),
 ]
 sommaire = ('<nav class="sommaire" aria-label="Sommaire">' + "".join(f'<a href="#{i}">{t}</a>' for i, t, _, _ in PARTIES)
-            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a><a href="#fiabilite">Fiabilité</a></nav>')
-corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau + fiab
+            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a></nav>')
+corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau
 compteur = iter(range(1, 100))
 corps = re.sub(r"<h3>\d+ · ", lambda _: f"<h3>{next(compteur)} · ", corps)
-corps = alleger_limites(corps)  # version presse : limites repliables, jamais supprimées
-carte_haut = alleger_limites(re.sub(r"<h3>0 · ", "<h3>", s_carte))  # carte en tête de page, juste après l'en-tête
+carte_haut = re.sub(r"<h3>0 · ", "<h3>", re.sub(r'\s*<p class="limite">.*?</p>', "", s_carte, flags=re.S))  # carte en tête de page
 entete = entete.replace("</header>", "</header>" + carte_haut, 1)
 
 STYLE_SUPPL = """<style>
@@ -282,7 +259,7 @@ tete = re.sub(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", tete
 tete = re.sub(r"<title>.*?</title>", "<title>Logement social</title>", tete)
 html = ('<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
+        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n" + STYLE_NSP + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
         + "\n</div>\n</body>\n</html>\n")
 with open(SORTIE, "w", encoding="utf-8") as f:
     f.write(html)

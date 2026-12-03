@@ -10,9 +10,9 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # modules du projet
-from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, casse_en_chiffres, courbes, d, lecture,  # noqa: E402
+from analyses_nsp import STYLE_NSP, fiche  # noqa: E402
+from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, courbes, d, lecture,  # noqa: E402
                             legende, limite, n, pct, section)
-from graphiques_svg import alleger_limites  # noqa: E402
 from cartes_svg import STYLE_CARTE, carte_departements, section_carte  # noqa: E402
 
 FICHE = "donnees_propres/transports/chiffres_transports.json"
@@ -246,7 +246,7 @@ tableau = f"""
     <thead><tr><th>Département</th><th class="num">Gares</th><th class="num">Avec guichet</th><th class="num">Part sans guichet</th><th class="num">Voyageurs 2019</th><th class="num">Voyageurs 2024</th><th class="num">Évolution</th></tr></thead>
     <tbody>{lignes_dep}</tbody>
   </table></div>
-  {limite("gares SNCF par département de leur code postal ; guichets : photographie de février 2024 (hors Transilien en Île-de-France) ; voyageurs comptés par la SNCF (billetterie, trafic francilien extrapolé).")}
+  <p class="source">« – » : donnée absente.</p>
 </section>
 <script>
 (function () {{
@@ -273,36 +273,14 @@ tableau = f"""
 }})();
 </script>"""
 
-casse = casse_en_chiffres("En chiffres", [
-    f"<strong>{n(-RV['classique']['ecart'])} km de lignes classiques</strong> en moins dans le réseau géré par SNCF Réseau entre {rv0} et {rv1} ({pct(RV['classique']['pct'])}), dans toutes les régions ; plus de la moitié sans trafic voyageurs.",
-    f"Fréquentation des TER <strong>{pct(FO['pkt'])}</strong>, places offertes {pct(FO['sieges_km'])}, trains-km {pct(FO['trains_km'])} ({fo0}-{fo1}).",
-    f"<strong>Près d'une gare sur deux</strong> ({d(DS['part_gares_en_baisse'], 0)}&nbsp;%) a perdu des arrêts de trains entre {ds0} et {ds1}, alors que le nombre total d'arrêts progresse de {d(DS['dessertes_total_evol']['pct'])}&nbsp;%.",
-    f"À la SNCF, les contractuels augmentent de <strong>{d(EF['contractuels']['pct'])}&nbsp;%</strong> en deux ans, pendant que les agents au statut baissent de {pct(EF['statut']['pct'], False)} ({EF['periode'][0]}-{EF['periode'][1]}).",
-    f"Dans <strong>{GD['deps_majorite_sans_guichet']} départements sur {GD['nb_deps_classes']}</strong> (hors Île-de-France), la majorité des gares n'a pas de guichet (photographie de février 2024).",
-], note="Chaque chiffre est détaillé, sourcé et assorti de ses limites dans la suite du rapport. Les sorties du réseau ne sont pas toutes des fermetures : elles comprennent les transferts de gestion aux régions.")
 
-fiab = f"""
-<section id="fiabilite">
-  <h3>0 · Fiabilité</h3>
-  <h2>Ce qu'il faut garder en tête</h2>
-  <div class="tbl"><table>
-    <tr><th>Donnée</th><th>Limite</th><th>Conséquence</th></tr>
-    <tr><td>TER (SNCF)</td><td>Suppressions annoncées la veille avant 16 h non comptées ; périmètre complet seulement à partir de 2017</td><td>Suppressions sous-estimées, surtout les jours de grève</td></tr>
-    <tr><td>Effectifs SNCF</td><td>Tranches d'âge manquantes ou en double de {EF['annees_avec_anomalies'][0]} à {EF['annees_avec_anomalies'][-1]} ; effectifs totaux à partir de 2019</td><td>Seule {EF['periode'][0]}-{EF['periode'][1]} est comparée</td></tr>
-    <tr><td>Gares</td><td>Trafic francilien extrapolé ; méthode révisée chaque année</td><td>Évolutions à lire avec prudence</td></tr>
-    <tr><td>Guichets, réseau</td><td>Photographies à une date ; rapprochement par code de gare</td><td>Pas d'évolution dans le temps</td></tr>
-    <tr><td>Suppressions de dernière minute (ART)</td><td>Moyennes par jour ; années de grève et de crise sanitaire atypiques</td><td>Les déprogrammations anticipées, elles, baissent</td></tr>
-    <tr><td>Réseau ferré national (ART)</td><td>Km de lignes au 31 décembre par gestionnaire de la maintenance ; ne distingue pas fermeture, déclassement et transfert aux régions ; couverture incomplète en 2018 ; non comparable aux « lignes par statut » de SNCF Réseau</td><td>« Sorti du réseau » n'est pas synonyme de « fermé »</td></tr>
-    <tr><td>Fréquentation TER (ART)</td><td>Nombre de voyages non retenu (estimé par la source jusqu'en 2020) ; Intercités transférés comptés en TER ; taux d'occupation moyen sur la journée</td><td>Ne mesure pas la saturation aux heures de pointe</td></tr>
-    <tr><td>Dessertes des gares (ART)</td><td>2019-2023 ; gares disparues du jeu hors calcul</td><td>Concentration de l'offre, total des arrêts en hausse</td></tr>
-  </table></div>
-</section>"""
 date = open("donnees_brutes/transports/sncf/date_telechargement.txt", encoding="utf-8").read().strip()
 sources = f"""
 <section>
   <h3>Sources</h3>
   <p>SNCF Open Data (téléchargement du {date}, licence ODbL) : régularité mensuelle TER, Intercités et TGV ; répartition par âge de l'effectif ; fréquentation en gares ; lignes par statut (SNCF Réseau) ; points de vente.</p>
   <p>Autorité de régulation des transports (Licence Ouverte) : données du transport ferroviaire (onglets RFN, Offre et fréquentation TER, Fiabilité, Gares), téléchargées le {date}.</p>
+  <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
   <p>Calculs rejouables : <code>nettoyer_transports.py</code>, <code>calculer_chiffres_transports.py</code> puis <code>generer_rapport_transports.py</code>.</p>
 </section>"""
 
@@ -312,18 +290,16 @@ tuiles = f"""
   <div class="tiles">
     <div class="tile"><div class="v">−{n(-RV['classique']['ecart'])}&nbsp;km</div><div class="l">de lignes classiques gérées par SNCF Réseau ({rv0}-{rv1}), fermetures, déclassements et transferts confondus</div></div>
     <div class="tile"><div class="v">{pct(FO['pkt'])}</div><div class="l">de fréquentation des TER, pour {pct(FO['sieges_km'])} de places offertes ({fo0}-{fo1})</div></div>
-    <div class="tile"><div class="v">{d(GU['part_sans_guichet'], 0)}&nbsp;%</div><div class="l">des gares hors Île-de-France sans guichet (données traitées en février 2024)</div></div>
-    <div class="tile"><div class="v">{pct(EF['contractuels']['pct'])}</div><div class="l">de contractuels à la SNCF ({EF['periode'][0]}-{EF['periode'][1]})</div></div>
   </div>"""
 entete = f"""
 <header>
   <div class="eyebrow">Services publics de transport · données SNCF et ART</div>
   <h1>TER : fréquentation {pct(FO['pkt'])} et places offertes {pct(FO['sieges_km'])} entre {fo0} et {fo1} ; réseau classique : {n(-RV['classique']['ecart'])} km de lignes en moins</h1>
-  <p class="lead">Les {n(-RV['classique']['ecart'])} km désignent les lignes sorties du réseau géré par SNCF Réseau entre {rv0} et {rv1}, toutes causes confondues : fermetures, déclassements et transferts de gestion aux régions. Chaque chiffre vient d'une source publique et peut être recalculé ; chaque graphique est accompagné de ses limites.</p>
+  <p class="lead">Les {n(-RV['classique']['ecart'])} km désignent les lignes sorties du réseau géré par SNCF Réseau entre {rv0} et {rv1}, toutes causes confondues : fermetures, déclassements et transferts de gestion aux régions. Chaque chiffre vient d'une source publique et peut être recalculé ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
   <p class="dates-donnees">Dates des données : réseau ferré, ART, au 31 décembre de chaque année jusqu'en {rv1} ; statut des lignes, SNCF Réseau, traitement du {DATE_LIGNES} ; guichets, SNCF, jeu mis en ligne le {DATE_PV_EN_LIGNE}, données traitées le {DATE_PV_TRAITEES} ; fréquentation et offre des TER, ART, {fo0}-{fo1} ; régularité, SNCF, jusqu'en {p1}.</p>
   {bandeau}
   {tuiles}
-</header>""" + casse
+</header>"""
 
 
 # --- Carte par département (mêmes valeurs que le tableau « Votre département ») ----------------------------
@@ -346,21 +322,18 @@ def partie(ident, titre, intro):
     return f'<div class="partie" id="{ident}"><div class="eyebrow">{titre}</div><p class="lead">{intro}</p></div>'
 
 
+# Graphiques retenus et analyses du collectif (EDR-030) ; les autres sections restent calculées mais ne sont pas affichées
 PARTIES = [
-    ("lignes", "Les lignes", "Le réseau ferré national, année par année.", [s_rfn, s_rreg, s_res]),
-    ("train-regional", "Le train régional", "Fréquentation, offre et suppressions des TER.", [s_freq, s_ter, s_annul, s_reg]),
-    ("grandes-lignes", "Les grandes lignes", "La régularité des TGV.", [s_tgv]),
-    ("cheminots", "Les cheminots", "Statut et contrats à la SNCF.", [s_eff]),
-    ("gares", "Gares et réseau", "Guichets, arrêts de trains, statut des lignes.", [s_des, s_gui, s_gdep]),
+    ("lignes", "Les lignes", "Le réseau ferré national, année par année.", [fiche(s_rfn, [f"Évolution du réseau ferré géré par SNCF Réseau, {rv0}-{rv1}. Source : Autorité de régulation des transports, données du réseau ferré national."], "lignes")]),
+    ("train-regional", "Le train régional", "Fréquentation et offre des TER.", [fiche(s_freq, [f"TER : fréquentation et offre, indice base 100 en {fo0}. Source : Autorité de régulation des transports, offre et fréquentation TER."], "ter")]),
+    ("gares", "Les gares", "Les arrêts de trains.", [fiche(s_des, [f"Nombre de gares selon l'évolution de leurs dessertes, {ds0}-{ds1}. Source : Autorité de régulation des transports, dessertes des gares {ds0} et {ds1}."], "dessertes")]),
 ]
 sommaire = ('<nav class="sommaire" aria-label="Sommaire">' + "".join(f'<a href="#{i}">{t}</a>' for i, t, _, _ in PARTIES)
-            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a><a href="#fiabilite">Fiabilité</a></nav>')
-corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau + fiab
-corps = corps.replace("<p><strong>Limite", '<p class="limite"><strong>Limite')  # limites plus discrètes, toujours présentes
+            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a></nav>')
+corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau
 compteur = iter(range(1, 100))
 corps = re.sub(r"<h3>\d+ · ", lambda _: f"<h3>{next(compteur)} · ", corps)
-corps = alleger_limites(corps)  # version presse : limites repliables, jamais supprimées
-carte_haut = alleger_limites(re.sub(r"<h3>0 · ", "<h3>", s_carte))  # carte en tête de page, juste après l'en-tête
+carte_haut = re.sub(r"<h3>0 · ", "<h3>", re.sub(r'\s*<p class="limite">.*?</p>', "", s_carte, flags=re.S))  # carte en tête de page
 entete = entete.replace("</header>", "</header>" + carte_haut, 1)
 
 STYLE_SUPPL = """<style>
@@ -381,7 +354,7 @@ tete = re.sub(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", tete
 tete = re.sub(r"<title>.*?</title>", "<title>Services publics de transport</title>", tete)
 html = ('<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
+        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n" + STYLE_NSP + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
         + "\n</div>\n</body>\n</html>\n")
 with open(SORTIE, "w", encoding="utf-8") as f:
     f.write(html)

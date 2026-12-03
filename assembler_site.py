@@ -92,7 +92,7 @@ def main():
 <header>
   <div class="eyebrow">Services publics · données publiques</div>
   <h1>Services publics : ce que disent les chiffres publics</h1>
-  <p class="lead">Les luttes locales contre les fermetures relevées dans la presse depuis le 1er septembre, avec un lien vers chaque article ; puis santé, transports, La Poste, logement, éducation et leur croisement par département : six rapports construits uniquement à partir de données publiques. Chaque chiffre peut être recalculé ou vérifié à la source, et chaque graphique est accompagné de ses limites.</p>
+  <p class="lead">Les luttes locales contre les fermetures relevées dans la presse depuis le 1er septembre, avec un lien vers chaque article ; puis santé, transports, La Poste, logement, éducation et leur croisement par département : six rapports construits uniquement à partir de données publiques. Chaque chiffre peut être recalculé ou vérifié à la source.</p>
 </header>
 <section>
   <div class="cartes">""" + "".join(cartes) + """</div>

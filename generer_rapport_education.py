@@ -10,9 +10,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # modules du projet
-from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, casse_en_chiffres, courbes, d, lecture,  # noqa: E402
+from analyses_nsp import STYLE_NSP, fiche  # noqa: E402
+from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, courbes, d, lecture,  # noqa: E402
                             legende, limite, n, pct, section)
-from graphiques_svg import alleger_limites, barres_divergentes  # noqa: E402
+from graphiques_svg import barres_divergentes  # noqa: E402
 CP = json.load(open("donnees_propres/comparaisons/chiffres_comparaisons.json", encoding="utf-8"))  # comparaisons : population, Europe, OCDE
 from cartes_svg import STYLE_CARTE, carte_departements, section_carte  # noqa: E402
 
@@ -67,7 +68,7 @@ cl_dep = DE["classement_baisse_ecoles_public"]
 g_dep = barres_h([(nom(o["departement"], o["nom"]), -o["pct_ecoles_public"]) for o in cl_dep], lambda v: "−" + d(v) + "&nbsp;%",
                  f"Baisse du nombre d'écoles publiques, {a0}-{a1}", couleur="var(--alerte)", vmax=50)
 c0, c1, c2 = cl_dep[:3]
-s_dep = section("0", "Par département", f"Moins d'écoles publiques dans {DE['deps_ecoles_public_en_baisse']} départements sur {len(DE['departements'])}", g_dep, f"""
+s_dep = section("0", "Par département", f"Moins d'écoles publiques dans {DE['deps_ecoles_public_en_baisse']} départements sur {len(DE['departements'])} entre {a0} et {a1}", g_dep, f"""
   <p class="take">Le nombre d'écoles publiques baisse dans <strong>{DE['deps_ecoles_public_en_baisse']} départements sur {len(DE['departements'])}</strong> entre {a0} et {a1}. Dans {DE['deps_ecoles_reculent_plus_que_eleves']} d'entre eux, il baisse plus vite que le nombre d'élèves du public ; dans {DE['deps_ecoles_reculent_eleves_augmentent']}, il baisse alors que les élèves sont plus nombreux.</p>
   <p>Les plus fortes baisses : {nom(c0['departement'], c0['nom'])} ({n(c0['ecoles_public_debut'])} → {n(c0['ecoles_public_fin'])} écoles, pour {signe(c0['pct_eleves_public'])} d'élèves), {nom(c1['departement'], c1['nom'])} ({n(c1['ecoles_public_debut'])} → {n(c1['ecoles_public_fin'])}, élèves {signe(c1['pct_eleves_public'])}), {nom(c2['departement'], c2['nom'])} ({n(c2['ecoles_public_debut'])} → {n(c2['ecoles_public_fin'])}, élèves {signe(c2['pct_eleves_public'])}). Seuls la {', la '.join(x.title() for x in DE['deps_ecoles_public_en_hausse'][:-1])} et {DE['deps_ecoles_public_en_hausse'][-1].title()} comptent plus d'écoles publiques.</p>
   {limite("des baisses aussi fortes peuvent refléter des regroupements administratifs d'écoles autant que des fermetures ; valeurs absolues dans le tableau « Votre département ».")}""")
@@ -176,35 +177,14 @@ tableau = f"""
 </script>"""
 
 # --- Synthèse, fiabilité, sources, assemblage ----------------------------------------------------
-casse = casse_en_chiffres("En chiffres", [
-    f"<strong>{n(-EC['ecoles_public']['ecart'])} écoles publiques en moins</strong> entre {a0} et {a1} ({pct(EC['ecoles_public']['pct'])}), fermetures, fusions et changements de numéro confondus ; moins d'écoles publiques dans {DE['deps_ecoles_public_en_baisse']} départements sur {len(DE['departements'])}.",
-    f"<strong>{pct(EC['petites_ecoles_public']['pct'], False)} d'écoles publiques à une ou deux classes</strong> en moins ({n(EC['petites_ecoles_public']['debut'])} → {n(EC['petites_ecoles_public']['fin'])}).",
-    f"Collégiens d'origine très favorisée : <strong>{d(ss[-1]['p_tfav_pr'])}&nbsp;%</strong> des collégiens du privé en {ss[-1]['annee']} ({d(ss[0]['p_tfav_pr'])}&nbsp;% en {ss[0]['annee']}), {d(ss[-1]['p_tfav_pu'])}&nbsp;% de ceux du public.",
-    f"Indice de position sociale des collèges : <strong>{d(IP['national_prive'])}</strong> dans le privé, {d(IP['national_public'])} dans le public ({IP['rentree']}).",
-    f"Supérieur : <strong>{pct(ho['prive']['pct'])}</strong> d'étudiants dans le privé entre {ho['debut']} et {ho['fin']}, contre {pct(ho['public']['pct'])} dans le public ; le privé accueille {d(ho['part_prive_fin'])}&nbsp;% des étudiants.",
-], note=f"Dans le premier degré public, les élèves sont moins nombreux ({pct(EC['eleves_public']['pct'])}), les classes plus nombreuses ({pct(EC['classes_public']['pct'])}) et moins chargées ({d(se[0]['eleves_par_classe_public'])} → {d(se[-1]['eleves_par_classe_public'])} élèves) ; rapporté aux enfants de moins de 10 ans ({pct(CP['education']['enfants_moins_10']['pct'])}, hors Mayotte), le recul des écoles publiques est de {pct(CP['education']['ecoles_pour_10000_enfants']['pct'], False)}. Chaque chiffre est détaillé, sourcé et assorti de ses limites dans la suite du rapport.")
 
-fiab = f"""
-<section id="fiabilite">
-  <h3>0 · Fiabilité</h3>
-  <h2>Ce qu'il faut garder en tête</h2>
-  <div class="tbl"><table>
-    <tr><th>Donnée</th><th>Limite</th><th>Conséquence</th></tr>
-    <tr><td>Écoles (DEPP)</td><td>Un numéro d'école disparu peut être une fermeture, une fusion ou un changement de numéro ({n(EC['uai_public_sorties'])} sorties, {n(EC['uai_public_entrees'])} entrées) ; pas de code commune ; quelques effectifs masqués par le secret statistique</td><td>On parle d'écoles « en moins », pas de fermetures ; pas d'analyse par commune</td></tr>
-    <tr><td>Périmètre des écoles</td><td>Collectivités d'outre-mer présentes seulement depuis 2019</td><td>101 départements</td></tr>
-    <tr><td>Ségrégation sociale (DEPP)</td><td>Indicateur technique ; changement de recueil de la catégorie sociale dans le privé en 2023</td><td>Tendances plus solides que les écarts d'une année</td></tr>
-    <tr><td>IPS des collèges</td><td>Nouvelle série depuis 2023-2024</td><td>Pas de comparaison avec l'IPS d'avant 2022</td></tr>
-    <tr><td>Supérieur (SIES)</td><td>Deux changements de comptage en {ho['debut']} ; privé lucratif non isolable ; écoles paramédicales provisoires en {ho['fin']}</td><td>Comparaison principale de {ho['debut']} à {ho['fin']} ; série longue hors apprentis</td></tr>
-    <tr><td>Absent des données ouvertes</td><td>Financement public du privé, dépense par élève, postes d'enseignants et contractuels, accompagnants d'élèves handicapés, médecine scolaire</td><td>Non traités dans ce rapport</td></tr>
-      <tr><td>Comparaisons (Insee, OCDE, Eurostat)</td><td>Population 2024-2025 provisoire ; enfants de moins de 10 ans, tranche plus large que l'âge du primaire ; salaires statutaires hors primes ; définition différente pour la France selon Eurostat (élèves par enseignant)</td><td>Ordres de grandeur et tendances ; ratios par enfant hors Mayotte</td></tr>
-  </table></div>
-</section>"""
 date = open("donnees_brutes/education/date_telechargement.txt", encoding="utf-8").read().strip()
 sources = f"""
 <section>
   <h3>Sources</h3>
   <p>Direction de l'évaluation, de la prospective et de la performance (DEPP, ministère chargé de l'éducation nationale, data.education.gouv.fr, Licence Ouverte v2.0) : effectifs d'élèves et nombre de classes par école (rentrées 2009 à 2025) ; indicateur de ségrégation sociale entre collèges publics et privés (2014 à 2025) ; indice de position sociale des collèges (depuis 2023-2024). Sous-direction des systèmes d'information et des études statistiques (SIES, ministère chargé de l'enseignement supérieur, data.enseignementsup-recherche.gouv.fr, Licence Ouverte v2.0) : effectifs d'étudiants inscrits, version agrégeable (2001-2002 à 2025-2026). Téléchargement du {date}.</p>
   <p>Population : Insee, estimations localisées de population au 1er janvier (Licence Ouverte). Comparaisons : OCDE, Regards sur l'éducation (salaires statutaires des enseignants), OCDE : licence CC BY 4.0 ; Eurostat, élèves par enseignant (educ_uoe_perp04), Eurostat : réutilisation autorisée avec mention de la source (CC BY 4.0).</p>
+  <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
   <p>Calculs rejouables : <code>calculer_chiffres_comparaisons.py</code> (comparaisons), <code>nettoyer_education.py</code>, <code>calculer_chiffres_education.py</code> puis <code>generer_rapport_education.py</code>.</p>
 </section>"""
 bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon en cours de vérification</strong> : '
@@ -212,7 +192,6 @@ bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon
 tuiles = f"""
   <div class="tiles">
     <div class="tile"><div class="v">−{n(-EC['ecoles_public']['ecart'])}</div><div class="l">écoles publiques ({a0}-{a1}, fermetures, fusions et changements de numéro confondus)</div></div>
-    <div class="tile"><div class="v">{pct(EC['petites_ecoles_public']['pct'])}</div><div class="l">d'écoles publiques à une ou deux classes</div></div>
     <div class="tile"><div class="v">{d(ss[-1]['p_tfav_pr'], 0)}&nbsp;%</div><div class="l">des collégiens du privé d'origine très favorisée ({d(ss[-1]['p_tfav_pu'], 0)}&nbsp;% dans le public)</div></div>
     <div class="tile"><div class="v">{pct(ho['prive']['pct'])}</div><div class="l">d'étudiants dans le privé (de {ho['debut']} à {ho['fin']}), {pct(ho['public']['pct'])} dans le public</div></div>
   </div>"""
@@ -220,10 +199,10 @@ entete = f"""
 <header>
   <div class="eyebrow">Éducation · données DEPP et SIES</div>
   <h1>Écoles publiques : {n(EC['ecoles_public']['debut'])} en {a0}, {n(EC['ecoles_public']['fin'])} en {a1} ; étudiants du privé : {pct(ho['prive']['pct'])} entre {ho['debut']} et {ho['fin']}, contre {pct(ho['public']['pct'])} dans le public</h1>
-  <p class="lead">Les {n(-EC['ecoles_public']['ecart'])} écoles publiques en moins sont un solde de numéros d'établissement : {n(EC['uai_public_sorties'])} ont disparu et {n(EC['uai_public_entrees'])} sont apparus entre {a0} et {a1}, ce qui comprend des fusions et des changements de numéro. Rapporté aux enfants de moins de 10 ans, le nombre d'écoles publiques baisse de {pct(CP['education']['ecoles_pour_10000_enfants']['pct'], False)}. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; chaque graphique est accompagné de ses limites.</p>
+  <p class="lead">Les {n(-EC['ecoles_public']['ecart'])} écoles publiques en moins sont un solde de numéros d'établissement : {n(EC['uai_public_sorties'])} ont disparu et {n(EC['uai_public_entrees'])} sont apparus entre {a0} et {a1}, ce qui comprend des fusions et des changements de numéro. Rapporté aux enfants de moins de 10 ans, le nombre d'écoles publiques baisse de {pct(CP['education']['ecoles_pour_10000_enfants']['pct'], False)}. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
   {bandeau}
   {tuiles}
-</header>""" + casse
+</header>"""
 
 
 # --- Carte par département (mêmes valeurs que le tableau « Votre département ») ----------------------------
@@ -287,19 +266,18 @@ def partie(ident, titre, intro):
     return f'<div class="partie" id="{ident}"><div class="eyebrow">{titre}</div><p class="lead">{intro}</p></div>'
 
 
+# Graphiques retenus et analyses du collectif (EDR-030) ; les autres sections restent calculées mais ne sont pas affichées
 PARTIES = [
-    ("ecole", "L'école primaire", "Écoles, élèves et classes, public et privé sous contrat.", [s_ec, s_hab, s_pet, s_dep]),
-    ("moyens", "Les moyens", "Enseignants, salaires et dépense publique, comparés à l'Europe et à l'OCDE.", [s_sal, s_ee]),
-    ("college", "Le collège", "Qui va dans le public, qui va dans le privé.", [s_seg, s_ips]),
-    ("superieur", "L'enseignement supérieur", "La place croissante des établissements privés.", [s_sup, s_reg]),
+    ("ecole", "L'école primaire", "Les écoles publiques, par département.", [fiche(s_dep, [f"Évolution du nombre d'écoles publiques, {a0}-{a1}, départements les plus touchés. Source : DEPP, nombre d'écoles (rentrées 2009 à 2025)."], "ecoles")]),
+    ("college", "Le collège", "Qui va dans le public, qui va dans le privé.", [fiche(s_seg, ["Source : DEPP, indicateur de ségrégation sociale entre collèges publics et privés."], "mixite")]),
+    ("superieur", "L'enseignement supérieur", "La place croissante des établissements privés.", [fiche(s_sup, ["Source : SIES, effectifs d'étudiants inscrits (2001-2002 à 2025-2026)."], "superieur")]),
 ]
 sommaire = ('<nav class="sommaire" aria-label="Sommaire">' + "".join(f'<a href="#{i}">{t}</a>' for i, t, _, _ in PARTIES)
-            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a><a href="#fiabilite">Fiabilité</a></nav>')
-corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau + fiab
+            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a></nav>')
+corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau
 compteur = iter(range(1, 100))
 corps = re.sub(r"<h3>\d+ · ", lambda _: f"<h3>{next(compteur)} · ", corps)
-corps = alleger_limites(corps)  # version presse : limites repliables, jamais supprimées
-carte_haut = alleger_limites(re.sub(r"<h3>0 · ", "<h3>", s_carte))  # carte en tête de page, juste après l'en-tête
+carte_haut = re.sub(r"<h3>0 · ", "<h3>", re.sub(r'\s*<p class="limite">.*?</p>', "", s_carte, flags=re.S))  # carte en tête de page
 entete = entete.replace("</header>", "</header>" + carte_haut, 1)
 
 STYLE_SUPPL = """<style>
@@ -320,7 +298,7 @@ tete = re.sub(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", tete
 tete = re.sub(r"<title>.*?</title>", "<title>Éducation publique</title>", tete)
 html = ('<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
+        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n" + STYLE_NSP + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
         + "\n</div>\n</body>\n</html>\n")
 with open(SORTIE, "w", encoding="utf-8") as f:
     f.write(html)

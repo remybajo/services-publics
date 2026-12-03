@@ -18,8 +18,9 @@ COUL = {"Public": "var(--s1)", "Privé non lucratif": "var(--dim)", "Privé lucr
 STATUTS = ["Public", "Privé non lucratif", "Privé lucratif"]
 
 
+from analyses_nsp import STYLE_NSP, fiche  # noqa: E402
 from graphiques_svg import (D, G, H, HAUT, BAS, W, STYLE_MILITANT, axe_y, barres_divergentes, barres_empilees, barres_groupees,
-                            barres_h, casse_en_chiffres, courbes, d, ecart, echelle, empile_100_h, legende, lecture, m, n, pct,
+                            barres_h, courbes, d, ecart, echelle, empile_100_h, legende, lecture, m, n, pct,
                             section, svg)
 from graphiques_svg import alleger_limites, barres_divergentes, limite  # noqa: E402
 CP = json.load(open("donnees_propres/comparaisons/chiffres_comparaisons.json", encoding="utf-8"))  # comparaisons : population, Europe, OCDE
@@ -420,7 +421,7 @@ tableau = f"""
     <thead><tr><th>N°</th><th>Département</th><th class="num">Habitants (2022)</th><th class="num">Maternités {a0m}</th><th class="num">Maternités {a1m}</th><th class="num">Réa adulte / 100 000 hab. (2024)</th><th class="num">Part en commune sous-dotée ({AD['periode'][1]})</th><th class="num">Urgences 2019 → 2023</th><th class="num">Passages urgences / 1 000 hab. (2023)</th><th class="num">Généralistes / 100 000 hab. ({MED['annees'][-1]})</th><th class="num">Généralistes / 100 000 hab. {MED['annees'][0]} → {MED['annees'][-1]}</th></tr></thead>
     <tbody>{lignes_dep}</tbody>
   </table></div>
-  <p><strong>Limites :</strong> « – » = donnée absente (Mayotte sans population dans le fichier APL ; départements non couverts pour les urgences). Les passages pour 1 000 habitants incluent les non-résidents (touristes, patients des départements voisins) ; le Territoire de Belfort (772) est une valeur atypique, liée à la localisation des services d'urgences, qui accueillent des patients d'autres départements. Habitants : population totale Insee 2022 (fichier APL 2024). Densités de généralistes : calculées par la DREES ; pas d'évolution pour Mayotte.</p>
+  <p class="source">« – » : donnée absente.</p>
 </section>
 <script>
 (function () {{
@@ -449,65 +450,33 @@ tableau = f"""
 }})();
 </script>"""
 
-# 7. Fiabilité
-fiab = f"""
-<section>
-  <h3>0 · Fiabilité</h3>
-  <h2>Ce qu'il faut garder en tête</h2>
-  <div class="tbl"><table>
-    <tr><th>Donnée</th><th>Limite</th><th>Conséquence</th></tr>
-    <tr><td>Lits et places</td><td>Pas de distinction public / privé ; licence et description non renseignées par la DREES</td><td>Impossible d'attribuer le recul des lits au seul hôpital public</td></tr>
-    <tr><td>Maternités</td><td>Nombre de sites, sans distance ni temps de trajet ; une ligne sans type (Dinan, 2021)</td><td>Ne mesure pas directement l'accès aux soins</td></tr>
-    <tr><td>Médecins généralistes (APL)</td><td>Seuil de {seuil} consultations par an et par habitant (définition Insee, voir Sources) ; populations Insee décalées de deux ans ; méthode non comparable avant {apl_debut['annee']}</td><td>Évolution sur {len(A['serie'])} ans seulement</td></tr>
-    <tr><td>Personnel</td><td>Personnes physiques, pas des équivalents temps plein ; internes inclus ; séries en partie rétropolées</td><td>Ne mesure ni le temps de travail ni le sous-effectif</td></tr>
-    <tr><td>Réanimation</td><td>Pas de données 2014-2018 ; reclassement des unités en 2024 ; libellés des unités reconstitués ; licence non renseignée</td><td>Seule la réanimation adulte est comparée dans le temps</td></tr>
-    <tr><td>Urgences</td><td>Passages estimés ; {U['nb_departements']} départements</td><td>Ce sont des passages, pas des patients ni des besoins</td></tr>
-    <tr><td>Taux par département</td><td>Population Insee 2022 reconstituée à partir du fichier APL (hors Mayotte) ; lits et passages comptés là où se trouve l'hôpital</td><td>Mesure l'implantation de l'offre, pas l'accès des habitants ; les patients franchissent les limites départementales</td></tr>
-    <tr><td>Établissements, lits par discipline, psychiatrie, longue durée (ARES)</td><td>Dernière année disponible : 2021 ; « établissement » = site géographique</td><td>Ne couvre pas les évolutions récentes ; fusions et fermetures ne sont pas distinguées</td></tr>
-    <tr><td>Médecins (RPPS)</td><td>Inscrits à l'Ordre et actifs, quel que soit le temps de travail ; densité non calculée par la DREES pour Mayotte en 2012-2013 ; extraction 2024 réalisée au 30 septembre, activité au 1er janvier reconstituée par la DREES</td><td>Mesure le nombre de médecins, pas le temps médical disponible</td></tr>
-    <tr><td>Comptes de la santé</td><td>Euros courants, non corrigés de l'inflation ; moyennes nationales ; séries révisées à chaque édition ; secteur public = hôpitaux publics, militaires et privés non lucratifs ex-dotation globale</td><td>Le reste à charge moyen masque de fortes différences entre personnes</td></tr>
-    <tr><td>Taille des maternités</td><td>Accouchements des seules maternités ouvertes au 31 décembre</td><td>Ne permet pas de compter le total des accouchements</td></tr>
-      <tr><td>Rapport à la population (Insee)</td><td>Estimations de population au 1er janvier, 2024 et 2025 provisoires</td><td>Ratios par habitant susceptibles de légères révisions</td></tr>
-  </table></div>
-  <p>Les séries nationales masquent de fortes différences entre territoires : les graphiques par département et le tableau en donnent un aperçu. Aucun indicateur n'est rapporté aux besoins de la population, sauf l'APL, qui tient compte de sa structure par âge ; selon la DREES, l'APL ne corrige pas le vieillissement entre deux millésimes.</p>
-</section>"""
-
 date = open("donnees_brutes/sante/date_telechargement.txt", encoding="utf-8").read().strip()
 sources = f"""
 <section>
   <h3>Sources</h3>
-  <p>DREES, data.drees (téléchargement du {date}) : « Graphique 1 – Évolution du nombre de lits et de places au 31 décembre, depuis fin 2013 » ; « Effectifs salariés hospitaliers – Séries longues » ; « Lits de soins critiques des établissements de santé en France » ; « Liste des maternités de France depuis 2000 » ; « Accessibilité potentielle localisée (APL) aux professionnels de santé » ; « Séries longues corrigées du nombre de passages aux urgences 2017 à 2023 » ; « Base ARES – Agrégats régionaux sur les établissements de santé » (2013-2021) ; « La démographie des professionnels de santé depuis 2012 » (fichier Médecins RPPS 2012-2026) ; « Les comptes de la santé – Répartition par financeur » (édition 2026). Définition des secteurs public et privé hospitaliers : DREES, <a href="https://drees.solidarites-sante.gouv.fr/sites/default/files/2025-12/CNS%20-%20Fiche%2002%20-%20Les%20soins%20hospitaliers.pdf">Les dépenses de santé en 2024 (édition 2025), fiche « Les soins hospitaliers »</a>.</p>
-  <p>Licences : Licence Ouverte v2.0 (Etalab) pour les effectifs, les maternités, l'APL, les urgences, la base ARES, la démographie des médecins et les comptes de la santé ; licence non renseignée pour les lits et places et pour les soins critiques.</p>
+  <p>DREES, data.drees (téléchargement du {date}) : « Graphique 1 – Évolution du nombre de lits et de places au 31 décembre, depuis fin 2013 » ; « Lits de soins critiques des établissements de santé en France » ; « Liste des maternités de France depuis 2000 » ; « Accessibilité potentielle localisée (APL) aux professionnels de santé » ; « Séries longues corrigées du nombre de passages aux urgences 2017 à 2023 » ; « La démographie des professionnels de santé depuis 2012 » (fichier Médecins RPPS 2012-2026).</p>
+  <p>Licences : Licence Ouverte v2.0 (Etalab) pour les maternités, l'APL, les urgences et la démographie des médecins ; licence non renseignée pour les lits et places et pour les soins critiques.</p>
   <p>Commune sous-dotée en médecins généralistes (APL inférieur ou égal à {seuil} consultations par an et par habitant) : Insee, <a href="https://www.insee.fr/fr/statistiques/8677556">« L'accessibilité aux médecins généralistes se dégrade en Centre-Val de Loire »</a>, Insee Flash Centre-Val de Loire n° 101, décembre 2025 (même définition dans Insee Analyses Auvergne-Rhône-Alpes n° 187, décembre 2024).</p>
+  <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics, éditions 2023 et 2025 (pages indiquées sous chaque extrait).</p>
   <p>Population : Insee, estimations localisées de population (Licence Ouverte).</p>
   <p>Calculs rejouables : <code>calculer_chiffres_comparaisons.py</code> (comparaisons), <code>nettoyer_sante.py</code>, <code>calculer_chiffres_sante.py</code> puis <code>generer_rapport_sante.py</code> ; chiffres vérifiés de façon indépendante à partir des fichiers bruts.</p>
 </section>"""
 
-
-eua_u = eua["Établissements avec urgences autorisées"]
-casse = casse_en_chiffres("En chiffres", [
-    f"<strong>{n(abs(L['lits']['ecart']))} lits d'hospitalisation complète en moins</strong> entre {L['periode'][0]} et {L['periode'][1]} ({pct(L['lits']['pct'])}) ; {d(CP['sante']['lits_pour_1000']['fin'], 2)} lits pour 1 000 habitants contre {d(CP['sante']['lits_pour_1000']['debut'], 2)} ({pct(CP['sante']['lits_pour_1000']['pct'])}), et {pct(CP['sante']['lits_pour_1000_plus_75']['pct'])} pour 1 000 personnes de 75 ans ou plus ; les places d'hospitalisation partielle progressent de {pct(L['places']['pct'], False)}.",
-    f"<strong>{abs(MA['total']['ecart'])} maternités en moins</strong> ({n(MA['total']['debut'])} en {MA['periode'][0]}, {n(MA['total']['fin'])} en {MA['periode'][1]}) ; les lits d'obstétrique reculent de {pct(abs(MA['lits_obstetrique']['pct']), False)}.",
-    f"<strong>Un lit de chirurgie sur quatre</strong> a disparu entre {pa0} et {pa1} ({pct(em['Chirurgie']['pct'])}) ; la psychiatrie perd {n(abs(ps_l['evol']['Total']['ecart']))} lits à temps plein.",
-    f"<strong>{abs(eua_u['ecart'])} établissements de moins</strong> avec un service d'urgences autorisé ({pa0}-{pa1}).",
-    f"<strong>{d(apl_fin['population_sous_dense'] / 1e6)} millions d'habitants</strong> ({pct(apl_fin['part'], False)}) vivent en commune sous-dotée en généralistes en {apl_fin['annee']}, contre {d(apl_debut['population_sous_dense'] / 1e6)} millions ({pct(apl_debut['part'], False)}) en {apl_debut['annee']} (hausse due en partie à l'évolution de la population).",
-], note="Chaque chiffre est détaillé, sourcé et assorti de ses limites dans la suite du rapport.")
 
 tuiles = f"""
   <div class="tiles">
     <div class="tile"><div class="v">{ecart(L['lits']['ecart'])}</div><div class="l">lits d'hospitalisation complète ({L['periode'][0]}-{L['periode'][1]}), pour {ecart(L['places']['ecart'])} places d'hospitalisation partielle</div></div>
     <div class="tile"><div class="v">{ecart(MA['total']['ecart'])}</div><div class="l">maternités ({MA['periode'][0]}-{MA['periode'][1]})</div></div>
     <div class="tile"><div class="v">{d(apl_fin['population_sous_dense'] / 1e6)}&nbsp;M</div><div class="l">habitants en commune sous-dotée en généralistes ({apl_fin['annee']}, contre {d(apl_debut['population_sous_dense'] / 1e6)} M en {apl_debut['annee']})</div></div>
-    <div class="tile"><div class="v">{pct(em['Chirurgie']['pct'])}</div><div class="l">de lits de chirurgie ({pa0}-{pa1})</div></div>
   </div>"""
 
 entete = f"""
 <header>
   <div class="eyebrow">Services publics de santé · données DREES</div>
   <h1>{n(abs(L['lits']['ecart']))} lits d'hospitalisation complète en moins entre {L['periode'][0]} et {L['periode'][1]}, {abs(MA['total']['ecart'])} maternités en moins entre {MA['periode'][0]} et {MA['periode'][1]}, {d(apl_fin['population_sous_dense'] / 1e6)} millions d'habitants en commune sous-dotée en généralistes en {apl_fin['annee']}</h1>
-  <p class="lead">Les moyens de l'hôpital et l'accès aux soins en France, d'après les statistiques publiques. Sur la même période, les places d'hospitalisation partielle augmentent de {n(L['places']['ecart'])}. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; chaque graphique est accompagné de ses limites.</p>
+  <p class="lead">Les moyens de l'hôpital et l'accès aux soins en France, d'après les statistiques publiques. Sur la même période, les places d'hospitalisation partielle augmentent de {n(L['places']['ecart'])}. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source. Les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
   {tuiles}
-</header>""" + casse
+</header>"""
 
 # Parties et sommaire
 # --- Carte par département (mêmes valeurs que le tableau « Votre département ») ----------------------------
@@ -573,17 +542,43 @@ s_og = section("0", "Sur vingt ans", f"{d(OG['fin'], 2)} généraliste pour 1 00
 def partie(ident, titre, intro):
     return f'<div class="partie" id="{ident}"><div class="eyebrow">{titre}</div><p class="lead">{intro}</p></div>'
 
+# Analyses du collectif Nos services publics : textes repris du document fourni « Graphiques_et_rapport_NSP2025.docx »
+NSP = {
+    "hab": (["Accompagnant la logique du “virage ambulatoire”, visant à réduire le nombre de lits d’hospitalisation complète pour en substituer une fraction par des places d’hospitalisation à la journée, les modes de financement des établissements de santé ont de fait favorisé l’activité économique des structures privées à but lucratif."],
+            "Rapport sur l’état des services publics 2023, p. 7"),
+    "mat": (["Les inégalités se manifestent également dans la tarification des établissements de santé, notamment en obstétrique : les actes obstétricaux sont en moyenne rémunérés 10 % en dessous de leur coût réel, que ce soit dans le secteur public ou privé. (p. 164)",
+             "À Joigny (Yonne), la maternité a fermé en 1999. Une habitante interrogée pour le rapport raconte que celle d’Auxerre était à 40 minutes de chez elle, et qu’elle n’était « pas sereine ». Le rapport rappelle aussi que les actes d’obstétrique sont payés en moyenne 10 % en dessous de leur coût réel, dans le public comme dans le privé. Une piste pour comprendre pourquoi les cliniques privées se retirent plus vite de l’obstétrique. (p. 63)"],
+            "Rapport sur l’état des services publics 2025, p. 164 et 63"),
+    "dens": (["L’inégale répartition géographique des médecins généralistes s’intensifie et aggrave les difficultés d’accès aux soins, en dépit des mesures incitatives des pouvoirs publics, comme les primes à l’installation ou le recours à la télémédecine."],
+             "Rapport sur l’état des services publics 2023, p. 6"),
+    "apl": (["11 départements, dont la densité médicale était supérieure à la moyenne nationale en 2012 ont connu une augmentation importante en 10 ans. Au contraire, 48 départements déjà sous-denses ont connu une baisse relative de leur densité médicale. L’accès aux médecins spécialistes est également contraint par le recours de plus en plus fréquent aux dépassements d’honoraires : en 2021, 51,3 % de la population résidait dans un département où plus de la moitié des spécialistes pratiquent des honoraires libres, contre moins de 17 % en 2007."],
+            "Rapport sur l’état des services publics 2023"),
+}
+
+
+# Ligne sous chaque graphique : ce qui est mesuré, la période et la source
+LEGENDES = {
+    "hab": f"Évolution {cl0}-{cl1}, en %. Lits au 31 décembre, population au 1er janvier suivant. Source : DREES ; Insee, estimations de population.",
+    "mat": f"Nombre de maternités par statut, {MA['periode'][0]}-{MA['periode'][1]}. Source : DREES, liste des maternités.",
+    "dens": f"Médecins généralistes pour 100 000 habitants en {an_m[-1]}. Source : DREES, démographie des professionnels de santé.",
+    "apl": f"Part des habitants en commune sous-dotée en généralistes en {AD['periode'][1]}, les 15 départements les plus touchés, hors Mayotte. Source : DREES, APL ; définition de la commune sous-dotée : Insee.",
+}
+
+
+def avec_nsp(sec, cle):
+    return fiche(sec, [LEGENDES[cle]], NSP[cle])
+
+
+# Seuls les quatre graphiques du document sont publiés ; les autres sections restent calculées mais ne sont pas affichées
 PARTIES = [
-    ("hopital", "L'hôpital", "Établissements, lits, chirurgie, psychiatrie.", [s_etab, s1, s_hab, s_mco, s_psy, s_rea_dep]),
-    ("naissance", "Naître", "Les maternités, leur nombre, leur type, leur répartition.", [s2, s_types, s_taille, s_mat_dep]),
-    ("medecins", "Les médecins", "Combien de médecins, où, et à quel âge.", [s_gen, s_age, s_dens, s_spe]),
-    ("generalistes", "L'accès au généraliste", "L'accès aux soins de ville, commune par commune.", [s3, s_classes, s_apl_dep, s_apl_hausse]),
-    ("urgences", "Les urgences", "Les services d'urgences.", [s_urg_aut]),
+    ("hopital", "L'hôpital", "Les lits, rapportés à la population.", [avec_nsp(s_hab, "hab")]),
+    ("naissance", "Naître", "Les maternités.", [avec_nsp(s2, "mat")]),
+    ("medecins", "Les médecins", "Les généralistes et les déserts médicaux, par département.", [avec_nsp(s_dens, "dens"), avec_nsp(s_apl_dep, "apl")]),
 ]
 sommaire = ('<nav class="sommaire" aria-label="Sommaire">'
             + "".join(f'<a href="#{i}">{t}</a>' for i, t, _, _ in PARTIES)
-            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a><a href="#fiabilite">Fiabilité</a></nav>')
-corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau + fiab.replace("<section>", '<section id="fiabilite">', 1)
+            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a></nav>')
+corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau
 corps = re.sub(r"<p><em>Notre lecture :</em> (.*?)</p>", lambda mt: lecture(mt.group(1)[0].lower() + mt.group(1)[1:]), corps)  # encadrés d'interprétation
 corps = re.sub(r" <em>Notre lecture :</em> (.*?)</p>", lambda mt: "</p>" + lecture(mt.group(1)[0].lower() + mt.group(1)[1:]), corps)  # lectures en fin de paragraphe
 corps = corps.replace("<p><strong>Limite", '<p class="limite"><strong>Limite')  # limites plus discrètes, toujours présentes
@@ -591,8 +586,8 @@ corps = corps.replace("<p><strong>Limite", '<p class="limite"><strong>Limite')  
 # Numérotation continue des sections
 compteur = iter(range(1, 100))
 corps = re.sub(r"<h3>\d+ · ", lambda _: f"<h3>{next(compteur)} · ", corps)
-corps = alleger_limites(corps)  # version presse : limites repliables, jamais supprimées
-carte_haut = alleger_limites(re.sub(r"<h3>0 · ", "<h3>", s_carte))  # carte en tête de page, juste après l'en-tête
+
+carte_haut = re.sub(r"<h3>0 · ", "<h3>", re.sub(r'\s*<p class="limite">.*?</p>', "", s_carte, flags=re.S))  # carte en tête de page
 entete = entete.replace("</header>", "</header>" + carte_haut, 1)
 
 STYLE_SUPPL = """<style>
@@ -616,7 +611,7 @@ tete = re.sub(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", tete
 tete = re.sub(r"<title>.*?</title>", "<title>Services publics de santé</title>", tete)
 html = ('<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
+        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n" + STYLE_NSP + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
         + "\n</div>\n</body>\n</html>\n")
 with open(SORTIE, "w", encoding="utf-8") as f:
     f.write(html)

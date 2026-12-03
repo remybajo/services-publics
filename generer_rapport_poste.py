@@ -10,9 +10,10 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # modules du projet
-from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, casse_en_chiffres, d, empile_100_h,  # noqa: E402
+from analyses_nsp import STYLE_NSP, fiche  # noqa: E402
+from graphiques_svg import (STYLE_MILITANT, barres_groupees, barres_h, d, empile_100_h,  # noqa: E402
                             lecture, legende, limite, n, pct, section)
-from graphiques_svg import alleger_limites, barres_divergentes, limite  # noqa: E402
+from graphiques_svg import barres_divergentes, limite  # noqa: E402
 CP = json.load(open("donnees_propres/comparaisons/chiffres_comparaisons.json", encoding="utf-8"))  # comparaisons : population, Europe, OCDE
 from cartes_svg import STYLE_CARTE, carte_departements, section_carte  # noqa: E402
 
@@ -123,11 +124,6 @@ s_hdep = section("0", "Ouverture par territoire", f"{top_h[0]['nom']} : {d(top_h
   {lecture(f"la moitié des agences postales ouvrent {hm(ht['Agence postale']['mediane'])} ou moins par semaine, contre {hm(ht['Bureau de poste']['mediane'])} pour la moitié des bureaux de poste (horaires prévus).")}
   {limite("horaires prévus par La Poste du 19/10/2026 au 18/01/2027 (médiane sur 13 semaines), points dont les horaires sont connus (relais : 90,8&nbsp;% couverts) ; points partenaires exclus.")}""")
 
-casse = casse_en_chiffres("En chiffres", [
-    f"<strong>Près d'un bureau de poste sur trois a disparu</strong> en dix ans : {n(eb['Bureau de poste']['debut'])} en {a0}, {n(eb['Bureau de poste']['fin'])} en {a1} ({pct(eb['Bureau de poste']['pct'])}) ; {d(CP['poste']['bureaux_pour_100000']['fin'])} bureaux pour 100 000 habitants contre {d(CP['poste']['bureaux_pour_100000']['debut'])} ({pct(CP['poste']['bureaux_pour_100000']['pct'])}).",
-    f"Les bureaux de La Poste ne sont plus que <strong>{d(s2['part_bureaux'], 0)}&nbsp;%</strong> des points postaux (contre {d(s0['part_bureaux'], 0)}&nbsp;% en {a0}) ; le reste est tenu par des communes, des intercommunalités ou des commerçants.",
-    f"Dans <strong>{EV['deps_minorite_bureaux']} départements</strong> sur {len(deps)}, les bureaux sont devenus minoritaires parmi les points postaux, contre {EV['deps_minorite_bureaux_debut']} en {a0}.",
-], note=f"Évolutions {a0}-{a1} (Insee). Le nombre total de points postaux (bureaux, agences et relais) varie peu ({pct(EV['total']['pct'])}). Détail, sources et limites dans la suite du rapport.")
 
 # --- 5. Tableau par département ------------------------------------------------------------------
 def cellule(v, fmt):
@@ -184,28 +180,14 @@ tableau = f"""
 </script>"""
 
 # --- Fiabilité, sources, assemblage ----------------------------------------------------------------
-fiab = f"""
-<section id="fiabilite">
-  <h3>0 · Fiabilité</h3>
-  <h2>Ce qu'il faut garder en tête</h2>
-  <div class="tbl"><table>
-    <tr><th>Donnée</th><th>Limite</th><th>Conséquence</th></tr>
-    <tr><td>Évolution du réseau (Insee)</td><td>Trois dates (2015, 2020, 2025) ; relais : évolution atypique dans six départements sur 2016-2021, dont trois avec rupture de série (Insee)</td><td>Sens de l'évolution identique aux trois dates ; détail annuel inconnu ; évolution des relais à lire avec la réserve de l'Insee</td></tr>
-    <tr><td>Points de contact (La Poste)</td><td>Photographie au 8 octobre 2026 ; 13 points de type ambigu</td><td>Pas d'évolution ; non comparable avec les chiffres de l'Insee (dates et définitions différentes)</td></tr>
-    <tr><td>Heures d'ouverture</td><td>Horaires prévus, médiane sur 13 semaines ; horaires inconnus pour une partie des points (relais : {d(ht['Relais poste']['couverture_pct'])}&nbsp;% couverts) ; services proposés non renseignés</td><td>Ne mesure ni l'affluence ni l'étendue des services</td></tr>
-    <tr><td>Boîtes aux lettres</td><td>Photographie au 8 septembre 2026</td><td>Ne dit pas si les levées ont été avancées</td></tr>
-    <tr><td>Corrections tracées</td><td>4 bureaux de Monaco exclus ; code commune d'Orée d'Anjou corrigé ; 88 communes sans point ni boîte (13 267 habitants), codes communes peut-être obsolètes</td><td>Effet négligeable sur les totaux</td></tr>
-    <tr><td>Population sans bureau (2026)</td><td>Points La Poste 2026 et population 2022 par commune ; ni distance ni temps d'accès ; unité commune très inégale</td><td>Mesure l'absence de bureau dans la commune, pas l'éloignement</td></tr>
-    <tr><td>Rapport intégré</td><td>Chiffres publiés par l'entreprise, une seule année</td><td>Non vérifiables à partir d'une autre source</td></tr>
-      <tr><td>Rapport à la population (Insee)</td><td>Estimations de population au 1er janvier, années récentes provisoires</td><td>Ratios par habitant susceptibles de légères révisions</td></tr>
-  </table></div>
-</section>"""
+
 date = open("donnees_brutes/poste/date_telechargement.txt", encoding="utf-8").read().strip()
 sources = f"""
 <section>
   <h3>Sources</h3>
   <p>Insee, Base permanente des équipements, jeu d'évolution 2015-2020-2025 (API Melodi, Licence Ouverte) ; Insee, <a href="https://www.insee.fr/fr/metadonnees/source/fichier/BPE16_21_Precautions_utilisation.pdf">BPE en évolution 2016-2021, précautions d'utilisation</a>. La Poste (data.laposte.fr) : liste des bureaux de poste, agences postales et relais poste (Licence Ouverte) ; calendrier d'ouverture et liste des boîtes aux lettres de rue (ODbL) ; rapport intégré 2025 (Licence Ouverte). Population : « population totale 2022 » du fichier APL 2024 de la DREES (Licence Ouverte). Téléchargement du {date}.</p>
   <p>Population : Insee, estimations localisées de population au 1er janvier (Licence Ouverte).</p>
+  <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
   <p>Calculs rejouables : <code>calculer_chiffres_comparaisons.py</code> (comparaisons), <code>nettoyer_poste.py</code>, <code>calculer_chiffres_poste.py</code> puis <code>generer_rapport_poste.py</code>.</p>
 </section>"""
 bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon en cours de vérification</strong> : '
@@ -215,16 +197,15 @@ tuiles = f"""
     <div class="tile"><div class="v">{pct(eb['Bureau de poste']['pct'])}</div><div class="l">bureaux de poste ({a0}-{a1}, Insee)</div></div>
     <div class="tile"><div class="v">{d(D6['population_sans_bureau'] / 1e6)}&nbsp;M</div><div class="l">d'habitants dans une commune sans bureau de poste listé (population 2022, liste d'octobre 2026)</div></div>
     <div class="tile"><div class="v">{hm(ht['Agence postale']['mediane'])}</div><div class="l">d'ouverture par semaine pour une agence postale (médiane, horaires prévus d'octobre 2026 à janvier 2027)</div></div>
-    <div class="tile"><div class="v">{d(BO['part_avant_10h'], 0)}&nbsp;%</div><div class="l">des boîtes aux lettres avec dépôt limite avant 10 h (liste de septembre 2026)</div></div>
   </div>"""
 entete = f"""
 <header>
   <div class="eyebrow">Service public postal · données Insee et La Poste</div>
   <h1>{n(eb['Bureau de poste']['debut'])} bureaux de poste en {a0}, {n(eb['Bureau de poste']['fin'])} en {a1} ; les agences postales passent de {n(eb['Agence postale']['debut'])} à {n(eb['Agence postale']['fin'])}</h1>
-  <p class="lead">Le réseau postal d'après l'Insee ({a0}-{a1}) et d'après les données publiées par La Poste en 2026, deux sources distinctes présentées séparément. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; chaque graphique est accompagné de ses limites.</p>
+  <p class="lead">Le réseau postal d'après l'Insee ({a0}-{a1}) et d'après les données publiées par La Poste en 2026, deux sources distinctes présentées séparément. Chaque chiffre vient d'une source publique et peut être recalculé ou vérifié à la source ; les graphiques sont accompagnés de l'analyse du collectif Nos services publics.</p>
   {bandeau}
   {tuiles}
-</header>""" + casse
+</header>"""
 
 
 # --- Carte par département (mêmes valeurs que le tableau « Votre département ») ----------------------------
@@ -263,18 +244,22 @@ def partie(ident, titre, intro):
     return f'<div class="partie" id="{ident}"><div class="eyebrow">{titre}</div><p class="lead">{intro}</p></div>'
 
 
+# Graphiques retenus et analyses du collectif (EDR-030) ; les autres sections restent calculées mais ne sont pas affichées
 PARTIES = [
-    ("reseau", f"Évolution du réseau, {a0}-{a1} (Insee)", "Bureaux de poste, agences postales et relais, au 1er janvier de chaque année. Séries de l'Insee, à ne pas comparer aux données de La Poste de la partie suivante.", [s_res, s_hab, s_part, s_dep]),
-    ("aujourdhui", "Le réseau en 2026 (La Poste)", "Photographie des points de contact, des horaires prévus (19 octobre 2026 - 18 janvier 2027) et des boîtes aux lettres, d'après les données publiées par La Poste. Pas d'évolution dans le temps.", [s_pop, s_h, s_cl, s_hdep, s_bo, s_fac]),
+    ("reseau", f"Évolution du réseau, {a0}-{a1} (Insee)", "Bureaux de poste, agences postales et relais, au 1er janvier de chaque année.", [fiche(s_res, [
+        "Source : Insee, Base permanente des équipements 2015-2020-2025.",
+        "<strong>Précision :</strong> un bureau de poste est géré directement par La Poste et propose l'ensemble de l'offre commerciale et de services postaux. L'agence postale est tenue en partenariat avec une collectivité locale (mairie ou intercommunalité), elle assure les opérations postales courantes. Le relais postal est installé chez un commerçant partenaire, et permet d'effectuer les démarches du quotidien (achat de timbres, dépôt de lettres, retrait ou envoi de colis) avec des horaires souvent calqués sur ceux du commerce."], "reseau_postal")]),
+    ("aujourdhui", "Le réseau en 2026 (La Poste)", "Points de contact et horaires prévus, d'après les données publiées par La Poste.", [
+        fiche(s_pop, ["Source : La Poste, liste des bureaux (octobre 2026) ; population 2022 (DREES, fichier APL).",
+                      f"<strong>Clé de lecture :</strong> {d(top_pop[0]['part_pop_sans_bureau'])}&nbsp;% des habitants du département {top_pop[0]['nom']} vivent dans une commune sans bureau de poste."], "sans_bureau"),
+        fiche(s_h, ["Source : La Poste, calendrier d'ouverture (octobre 2026 - janvier 2027)."], "heures")]),
 ]
 sommaire = ('<nav class="sommaire" aria-label="Sommaire">' + "".join(f'<a href="#{i}">{t}</a>' for i, t, _, _ in PARTIES)
-            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a><a href="#fiabilite">Fiabilité</a></nav>')
-corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau + fiab
-corps = corps.replace("<p><strong>Limite", '<p class="limite"><strong>Limite')  # limites plus discrètes, toujours présentes
+            + '<a href="#carte">La carte</a><a href="#departements">Votre département</a></nav>')
+corps = "".join(partie(i, t, intro) + "".join(secs) for i, t, intro, secs in PARTIES) + tableau
 compteur = iter(range(1, 100))
 corps = re.sub(r"<h3>\d+ · ", lambda _: f"<h3>{next(compteur)} · ", corps)
-corps = alleger_limites(corps)  # version presse : limites repliables, jamais supprimées
-carte_haut = alleger_limites(re.sub(r"<h3>0 · ", "<h3>", s_carte))  # carte en tête de page, juste après l'en-tête
+carte_haut = re.sub(r"<h3>0 · ", "<h3>", re.sub(r'\s*<p class="limite">.*?</p>', "", s_carte, flags=re.S))  # carte en tête de page
 entete = entete.replace("</header>", "</header>" + carte_haut, 1)
 
 STYLE_SUPPL = """<style>
@@ -295,7 +280,7 @@ tete = re.sub(r'<link[^>]*fonts\.(?:googleapis|gstatic)\.com[^>]*>\s*', "", tete
 tete = re.sub(r"<title>.*?</title>", "<title>Service public postal</title>", tete)
 html = ('<!doctype html>\n<html lang="fr">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
+        + tete + "\n" + STYLE_SUPPL + "\n" + STYLE_MILITANT + "\n" + STYLE_CARTE + "\n" + STYLE_NSP + "\n</head>\n<body>\n<div class=\"wrap\">" + entete + sommaire + corps + sources
         + "\n</div>\n</body>\n</html>\n")
 with open(SORTIE, "w", encoding="utf-8") as f:
     f.write(html)
