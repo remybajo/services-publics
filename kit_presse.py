@@ -21,7 +21,7 @@ DATE_VERSION = "8 décembre 2026"  # version citée
 # Jeux de données : (thème, producteur, titre, lien direct, licence, date de téléchargement)
 SOURCES = [
     ("Mobilisations", "Voix Locales", "Luttes locales contre les fermetures (veille de la presse locale, un lien par article)",
-     "donnees/mobilisations_situations.csv", "À_CONFIRMER", "26 novembre 2026"),
+     "donnees/mobilisations_situations.csv", "Voix Locales", "30 novembre 2026"),
     ("Santé", "DREES", "Évolution du nombre de lits et de places au 31 décembre depuis 2013",
      "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/graphique-1-evolution-du-nombre-de-lits-et-de-places-au-31-decembre-depuis-fin-2013/", "non renseignée par le producteur", "20 octobre 2026"),
     ("Santé", "DREES", "Base ARES, agrégats régionaux sur les établissements de santé",
@@ -141,7 +141,7 @@ def signe(v):
 
 
 def chiffres_presse():
-    """Dix chiffres lus dans les fiches : (chiffre, période, source, lien, limite, page) ; et la liste « à manier avec précaution »."""
+    """Chiffres lus dans les fiches : (chiffre, période, source, lien, limite, page) ; et la liste « à manier avec précaution »."""
     S, P, G, E, T, CP = (fiche(t) for t in ("sante", "poste", "logement", "education", "transports", "comparaisons"))
     L, MA, A = S["lits"], S["maternites"], S["apl"]
     eb, (a0, a1) = P["evolution"]["evol"]["Bureau de poste"], P["evolution"]["periode"]
@@ -149,13 +149,12 @@ def chiffres_presse():
     ai = G["aides"]["montant_2017_2025"]
     rv, fo = T["reseau_evolution"], T["frequentation_offre"]
     ho = E["superieur"]["homogene"]
-    bp = CP["poste"]["bureaux_pour_100000"]
 
     def lien(motif):
         return next(x[3] for x in SOURCES if motif in x[3])
 
     out = [
-        (f"{nf(L['lits']['debut'])} lits d'hospitalisation complète en {L['periode'][0]}, {nf(L['lits']['fin'])} en {L['periode'][1]}", f"{L['periode'][0]}-{L['periode'][1]}", "DREES", lien("graphique-1"),
+        (f"{nf(abs(L['lits']['ecart']))} lits d'hospitalisation complète en moins entre {L['periode'][0]} et {L['periode'][1]}", f"{L['periode'][0]}-{L['periode'][1]}", "DREES", lien("graphique-1"),
          f"Tous établissements, publics et privés ; les places d'hospitalisation partielle augmentent de {nf(L['places']['ecart'])} sur la même période.", "sante.html"),
         (f"{nf(MA['total']['debut'])} maternités en {MA['periode'][0]}, {nf(MA['total']['fin'])} en {MA['periode'][1]}", f"{MA['periode'][0]}-{MA['periode'][1]}", "DREES", lien("maternites"),
          "Solde net : une maternité qui disparaît de la liste peut avoir fermé ou fusionné.", "sante.html"),
@@ -164,13 +163,11 @@ def chiffres_presse():
          "Commune sous-dotée : 2,5 consultations par an et par habitant ou moins ; la hausse reflète en partie l'évolution de la population.", "sante.html"),
         (f"{nf(eb['debut'])} bureaux de poste en {a0}, {nf(eb['fin'])} en {a1}", f"{a0}-{a1}", "Insee", lien("DS_BPE_EVOLUTION"),
          "Les agences postales tenues par les communes et les relais chez des commerçants augmentent sur la même période.", "poste.html"),
-        (f"{nf(bp['debut'], 1)} bureaux de poste pour 100 000 habitants en {a0}, {nf(bp['fin'], 1)} en {a1}", f"{a0}-{a1}", "Insee", lien("DS_ESTIMATION_POPULATION"),
-         f"Population {a1} provisoire.", "poste.html"),
         (f"{nf(der['valeur'])} logements sociaux mis en service en {der['annee_mise_en_service']}, contre {nf(pic['valeur'])} en {pic['annee_mise_en_service']}", f"{pic['annee_mise_en_service']}-{der['annee_mise_en_service']}", "SDES", lien("54-millions"),
          "France métropolitaine ; une mise en service n'est pas une construction (achats sur plan et acquisitions compris).", "logement.html"),
-        (f"{nf(ai['debut'], 2)} Md€ d'aides personnelles au logement en 2017, {nf(ai['fin'], 2)} Md€ en 2025", "2017-2025", "SDES", lien("compte-du-logement"),
+        (f"{nf(abs(ai['ecart']), 2)} Md€ d'aides personnelles au logement en moins entre 2017 et 2025", "2017-2025", "SDES", lien("compte-du-logement"),
          "Euros courants, sans correction de l'inflation.", "logement.html"),
-        (f"{nf(rv['classique']['debut'])} km de lignes classiques gérées par SNCF Réseau en {rv['periode'][0]}, {nf(rv['classique']['fin'])} km en {rv['periode'][1]}", f"{rv['periode'][0]}-{rv['periode'][1]}", "ART", lien("autorite-transports"),
+        (f"{nf(abs(rv['classique']['ecart']))} km de lignes classiques gérées par SNCF Réseau en moins entre {rv['periode'][0]} et {rv['periode'][1]}", f"{rv['periode'][0]}-{rv['periode'][1]}", "ART", lien("autorite-transports"),
          "Sorties du réseau toutes causes confondues, y compris les transferts de gestion aux régions.", "transports.html"),
         (f"Fréquentation des TER {signe(fo['pkt'])}, places offertes {signe(fo['sieges_km'])}", f"{fo['periode'][0]}-{fo['periode'][1]}", "ART", lien("autorite-transports"),
          "Passagers-km et sièges-km ; Intercités transférés aux régions comptés en TER.", "transports.html"),
@@ -181,8 +178,6 @@ def chiffres_presse():
         ("Écoles publiques en moins depuis 2009", f"Solde de numéros d'établissement : fusions et changements de numéro compris. Rapporté aux enfants de moins de 10 ans, la baisse est de {signe(CP['education']['ecoles_pour_10000_enfants']['pct'])[1:]}.", "education.html"),
         ("Départements les plus mal placés (page Territoires)", "Comptage relatif construit pour ce site : un cinquième des départements est classé défavorable par construction ; mélange de niveaux et d'évolutions.", "territoires.html"),
         ("Gares sans guichet", "Photographie : données traitées en février 2024 ; « sans guichet » ne veut pas dire « sans automate ».", "transports.html"),
-        ("Élèves par enseignant en primaire (Eurostat)", "Eurostat signale une définition différente pour la France ; un ratio n'est pas une taille de classe.", "education.html"),
-        ("Salaires des enseignants (OCDE)", "Indice de salaire statutaire hors primes, corrigé de l'inflation par l'OCDE.", "education.html"),
         ("Habitants sans bureau de poste dans leur commune", "Mesure l'absence de bureau dans la commune, pas la distance ; population 2022 et liste de La Poste d'octobre 2026.", "poste.html"),
     ]
     return out, precaution
@@ -204,7 +199,7 @@ def page_presse(tete, menu):
     prec_l = "".join(f'<li><strong>{a}</strong> : {b} <a href="{c}">Voir le rapport</a>.</li>' for a, b, c in prec)
     corps = f"""
 <section id="chiffres">
-  <h2>Dix chiffres</h2>
+  <h2>Les chiffres</h2>
   <div class="tbl"><table>
     <thead><tr><th>Chiffre</th><th>Période</th><th>Source</th><th>Limite</th><th>Détail</th></tr></thead>
     <tbody>{lignes}</tbody>
