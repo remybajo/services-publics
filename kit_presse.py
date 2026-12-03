@@ -9,14 +9,14 @@ import io
 import json
 import re
 
-URL = "https://services-publics.bajolet-remy.workers.dev"
+URL = "https://observatoire.voixlocales.fr"
 AUTEUR = "Rémy Bajolet"
 STRUCTURE = "Voix Locales"
 CONTACT = "remy@associationlaboussole.fr"
 LICENCE = "CC BY 4.0"
 LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/deed.fr"
 DATE_PUBLICATION = "8 décembre 2026"
-DATE_VERSION = "15 novembre 2026"  # version citée
+DATE_VERSION = "8 décembre 2026"  # version citée
 
 # Jeux de données : (thème, producteur, titre, lien direct, licence, date de téléchargement)
 SOURCES = [
@@ -226,12 +226,6 @@ def page_presse(tete, menu):
 def page_methode(tete, menu):
     lignes = "".join(f'<tr><td>{t}</td><td>{p}</td><td><a href="{u}">{ti}</a></td><td>{li}</td><td>{dt}</td></tr>' for t, p, ti, u, li, dt in SOURCES)
     corps = f"""
-<section id="reproduire">
-  <h2>Reproduire les calculs</h2>
-  <p>Le code est public. Avec Python 3 et sans autre dépendance, après avoir placé les fichiers sources dans <code>donnees_brutes/</code> :</p>
-  <p class="citer">python3 nettoyer_sante.py &amp;&amp; python3 calculer_chiffres_sante.py &amp;&amp; python3 generer_rapport_sante.py</p>
-  <p>Même enchaînement pour <code>mobilisations</code>, <code>transports</code>, <code>poste</code>, <code>logement</code> et <code>education</code>, puis <code>calculer_chiffres_comparaisons.py</code>, <code>calculer_chiffres_territoires.py</code>, <code>generer_rapport_territoires.py</code> et <code>assembler_site.py</code>.</p>
-</section>
 <section id="sources">
   <h2>Sources</h2>
   <div class="tbl"><table>

@@ -153,20 +153,20 @@ details.limite p { margin-top: 6px; font-size: 13px; }
 @media print { .menu-site, .sommaire, #filtre, .carte .choix { display: none; } body { background: #fff; } }
 </style>
 <meta name="description" content="Chiffres sur les services publics en France, avec leur source, leur période et leurs limites.">
-<link rel="canonical" href="https://services-publics.bajolet-remy.workers.dev/methode">
+<link rel="canonical" href="https://observatoire.voixlocales.fr/methode">
 <link rel="icon" href="favicon.ico" sizes="any">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Services publics : méthode et sources">
 <meta property="og:description" content="Chiffres sur les services publics en France, avec leur source, leur période et leurs limites.">
-<meta property="og:url" content="https://services-publics.bajolet-remy.workers.dev/methode">
-<meta property="og:image" content="https://services-publics.bajolet-remy.workers.dev/partage.png">
+<meta property="og:url" content="https://observatoire.voixlocales.fr/methode">
+<meta property="og:image" content="https://observatoire.voixlocales.fr/partage.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Services publics : méthode et sources">
 <meta name="twitter:description" content="Chiffres sur les services publics en France, avec leur source, leur période et leurs limites.">
-<meta name="twitter:image" content="https://services-publics.bajolet-remy.workers.dev/partage.png"><style>
+<meta name="twitter:image" content="https://observatoire.voixlocales.fr/partage.png"><style>
 .menu-site { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--ring); margin-bottom: 8px; }
 .menu-site a { font-size: 14px; font-weight: 600; color: var(--ink-2); text-decoration: none; }
 .menu-site a[aria-current="page"] { color: var(--alerte, var(--ink)); text-decoration: underline; text-underline-offset: 4px; }
@@ -203,12 +203,6 @@ details.limite p { margin-top: 6px; font-size: 13px; }
   <h1>Méthode et sources</h1>
   <p class="lead">D'où viennent les chiffres, comment ils sont calculés et comment les refaire.</p>
 </header>
-<section id="reproduire">
-  <h2>Reproduire les calculs</h2>
-  <p>Le code est public. Avec Python 3 et sans autre dépendance, après avoir placé les fichiers sources dans <code>donnees_brutes/</code> :</p>
-  <p class="citer">python3 nettoyer_sante.py &amp;&amp; python3 calculer_chiffres_sante.py &amp;&amp; python3 generer_rapport_sante.py</p>
-  <p>Même enchaînement pour <code>mobilisations</code>, <code>transports</code>, <code>poste</code>, <code>logement</code> et <code>education</code>, puis <code>calculer_chiffres_comparaisons.py</code>, <code>calculer_chiffres_territoires.py</code>, <code>generer_rapport_territoires.py</code> et <code>assembler_site.py</code>.</p>
-</section>
 <section id="sources">
   <h2>Sources</h2>
   <div class="tbl"><table>
@@ -220,7 +214,7 @@ details.limite p { margin-top: 6px; font-size: 13px; }
   <p>Site réalisé par Voix Locales (responsable de publication : Rémy Bajolet), à partir de données publiques ouvertes.</p>
   <p>Publié le 8 décembre 2026. <a href="methode.html">Méthode et sources</a> · <a href="corrections.html">Corrections</a> · <a href="presse.html">Presse</a></p>
   <p>Textes et graphiques sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a> ; les données gardent la licence de leur producteur (Licence Ouverte, ODbL pour les données SNCF et une partie des données de La Poste).</p>
-  <p>Comment citer : <span class="citer">Rémy Bajolet, Voix Locales, « Services publics : ce que disent les chiffres publics », https://services-publics.bajolet-remy.workers.dev, version du 15 novembre 2026, licence CC BY 4.0.</span></p>
+  <p>Comment citer : <span class="citer">Rémy Bajolet, Voix Locales, « Services publics : ce que disent les chiffres publics », https://observatoire.voixlocales.fr, version du 8 décembre 2026, licence CC BY 4.0.</span></p>
   <p>Contact : <a href="mailto:remy@associationlaboussole.fr">remy@associationlaboussole.fr</a></p>
 </footer>
 </div>
