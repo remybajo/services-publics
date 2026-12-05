@@ -459,7 +459,6 @@ sources = f"""
   <p>Commune sous-dotée en médecins généralistes (APL inférieur ou égal à {seuil} consultations par an et par habitant) : Insee, <a href="https://www.insee.fr/fr/statistiques/8677556">« L'accessibilité aux médecins généralistes se dégrade en Centre-Val de Loire »</a>, Insee Flash Centre-Val de Loire n° 101, décembre 2025 (même définition dans Insee Analyses Auvergne-Rhône-Alpes n° 187, décembre 2024).</p>
   <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics, éditions 2023 et 2025 (pages indiquées sous chaque extrait).</p>
   <p>Population : Insee, estimations localisées de population (Licence Ouverte).</p>
-  <p>Calculs rejouables : <code>calculer_chiffres_comparaisons.py</code> (comparaisons), <code>nettoyer_sante.py</code>, <code>calculer_chiffres_sante.py</code> puis <code>generer_rapport_sante.py</code> ; chiffres vérifiés de façon indépendante à partir des fichiers bruts.</p>
 </section>"""
 
 

@@ -21,8 +21,6 @@ DATE_VERSION = "8 décembre 2026"  # version citée
 
 # Jeux de données : (thème, producteur, titre, lien direct, licence, date de téléchargement)
 SOURCES = [
-    ("Mobilisations", "Voix Locales", "Luttes locales contre les fermetures (veille de la presse locale, un lien par article)",
-     "donnees/mobilisations_situations.csv", "Voix Locales", "30 novembre 2026"),
     ("Santé", "DREES", "Évolution du nombre de lits et de places au 31 décembre depuis 2013",
      "https://data.drees.solidarites-sante.gouv.fr/explore/dataset/graphique-1-evolution-du-nombre-de-lits-et-de-places-au-31-decembre-depuis-fin-2013/", "non renseignée par le producteur", "20 octobre 2026"),
     ("Santé", "DREES", "Base ARES, agrégats régionaux sur les établissements de santé",

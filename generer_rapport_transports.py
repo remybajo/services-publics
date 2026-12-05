@@ -281,7 +281,6 @@ sources = f"""
   <p>SNCF Open Data (téléchargement du {date}, licence ODbL) : régularité mensuelle TER, Intercités et TGV ; répartition par âge de l'effectif ; fréquentation en gares ; lignes par statut (SNCF Réseau) ; points de vente.</p>
   <p>Autorité de régulation des transports (Licence Ouverte) : données du transport ferroviaire (onglets RFN, Offre et fréquentation TER, Fiabilité, Gares), téléchargées le {date}.</p>
   <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
-  <p>Calculs rejouables : <code>nettoyer_transports.py</code>, <code>calculer_chiffres_transports.py</code> puis <code>generer_rapport_transports.py</code>.</p>
 </section>"""
 
 bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon en cours de vérification</strong> : '

@@ -188,7 +188,6 @@ sources = f"""
   <p>Insee, Base permanente des équipements, jeu d'évolution 2015-2020-2025 (API Melodi, Licence Ouverte) ; Insee, <a href="https://www.insee.fr/fr/metadonnees/source/fichier/BPE16_21_Precautions_utilisation.pdf">BPE en évolution 2016-2021, précautions d'utilisation</a>. La Poste (data.laposte.fr) : liste des bureaux de poste, agences postales et relais poste (Licence Ouverte) ; calendrier d'ouverture et liste des boîtes aux lettres de rue (ODbL) ; rapport intégré 2025 (Licence Ouverte). Population : « population totale 2022 » du fichier APL 2024 de la DREES (Licence Ouverte). Téléchargement du {date}.</p>
   <p>Population : Insee, estimations localisées de population au 1er janvier (Licence Ouverte).</p>
   <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
-  <p>Calculs rejouables : <code>calculer_chiffres_comparaisons.py</code> (comparaisons), <code>nettoyer_poste.py</code>, <code>calculer_chiffres_poste.py</code> puis <code>generer_rapport_poste.py</code>.</p>
 </section>"""
 bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon en cours de vérification</strong> : '
            'chiffres non encore validés de façon indépendante, ne pas diffuser.</div>') if BROUILLON else ""

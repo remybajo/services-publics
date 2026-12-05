@@ -15,7 +15,6 @@ import kit_presse as K  # noqa: E402
 SORTIE = "site_services_publics"
 # Ordre du menu : (fichier publié, rapport source, libellé du menu)
 PAGES = [
-    ("mobilisations.html", "rapports/rapport_mobilisations.html", "Mobilisations"),
     ("sante.html", "rapports/rapport_sante.html", "Santé"),
     ("transports.html", "rapports/rapport_transports.html", "Transports"),
     ("poste.html", "rapports/rapport_poste.html", "La Poste"),
@@ -84,7 +83,7 @@ section { gap: 12px; }
 VOIX_LOCALES = "https://voixlocales.fr/"
 # Encart commun : l'observatoire est porté par les deux structures (logos dans ressources/)
 ENCART = """<div class="encart-obs" role="note" aria-label="L'Observatoire">
-  <div class="logos"><a href="https://voixlocales.fr/"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"></a><span aria-hidden="true">&amp;</span><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></div>
+  <div class="logos"><a href="https://voixlocales.fr/"><img class="vl" src="logo-voix-locales.svg" alt="Voix Locales"></a><span aria-hidden="true">&amp;</span><a href="https://nosservicespublics.fr/"><img class="nsp-logo" src="logo-nos-services-publics.svg" alt="Collectif nos services publics"></a></div>
   <div class="texte"><p class="titre">L'Observatoire</p><p class="structures">de <strong>Voix Locales</strong> <b>&amp;</b> du <strong>Collectif nos services publics</strong></p></div>
   <p class="lancement">Lancement décembre 2026</p>
 </div>"""
@@ -143,20 +142,16 @@ def main():
                       f'<strong>{texte(r"<h1>(.*?)</h1>", html)}</strong>'
                       f'<span>{texte(r"<header>\s*<div class=.eyebrow.>(.*?)</div>", html)}</span></a>')
         print(f"{fichier} <- {source}")
-    # Liste complète des situations de la page Mobilisations (même contenu que la liste filtrable de la page)
-    with open("donnees_propres/mobilisations/mobilisations_propre.csv", encoding="utf-8-sig") as src, \
-            open(os.path.join(SORTIE, "donnees", "mobilisations_situations.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        f.write(src.read())
     # Page d'accueil : en-tête et styles du rapport santé, titre et contenu propres
     modele = open("rapports/rapport_sante.html", encoding="utf-8").read()
     tete = modele[:modele.index("</head>")]
     tete = re.sub(r"<title>.*?</title>", "<title>Services publics</title>", tete)
     tete_site = tete + K.STYLE_PIED + "\n"
-    accueil = (tete + K.meta_partage("index.html", "Services publics : ce que disent les chiffres publics", "Les mobilisations locales depuis le 1er septembre, puis santé, transports, La Poste, logement, éducation : rapports chiffrés à partir de données publiques, avec cartes par département.") + "\n" + STYLE_MENU + K.STYLE_PIED + "\n</head>\n<body>\n<div class=\"wrap\">" + menu("index.html") + """
+    accueil = (tete + K.meta_partage("index.html", "Services publics : ce que disent les chiffres publics", "Santé, transports, La Poste, logement, éducation : rapports chiffrés à partir de données publiques, avec cartes par département.") + "\n" + STYLE_MENU + K.STYLE_PIED + "\n</head>\n<body>\n<div class=\"wrap\">" + menu("index.html") + """
 <header>
   <div class="eyebrow">Services publics · données publiques</div>
   <h1>Services publics : ce que disent les chiffres publics</h1>
-  <p class="lead">Les luttes locales contre les fermetures relevées dans la presse depuis le 1er septembre, avec un lien vers chaque article ; puis santé, transports, La Poste, logement, éducation et leur croisement par département : six rapports construits uniquement à partir de données publiques. Chaque chiffre peut être recalculé ou vérifié à la source.</p>
+  <p class="lead">Santé, transports, La Poste, logement, éducation et leur croisement par département : six rapports construits uniquement à partir de données publiques. Chaque chiffre peut être recalculé ou vérifié à la source.</p>
 </header>
 <section>
   <div class="cartes">""" + "".join(cartes) + """</div>

@@ -178,7 +178,6 @@ sources = f"""
   <p>Service des données et études statistiques (SDES, ministère de la Transition écologique ; licence ouverte selon les <a href="https://www.statistiques.developpement-durable.gouv.fr/mentions-legales">mentions légales du site du SDES</a>) : répertoire des logements locatifs des bailleurs sociaux (RPLS), résultats au 1er janvier 2024 et 2025 ; compte du logement 2025, séries longues des aides 1984-2025. Ministère chargé du logement : inventaire des communes soumises à la loi SRU, millésimes 2023 à 2026 (data.gouv.fr, Licence Ouverte). Caisse nationale des allocations familiales : aides au logement par département et type de parc (data.caf.fr, Licence Ouverte). Téléchargement du {date}.</p>
   <p>Population : Insee, estimations localisées de population au 1er janvier (Licence Ouverte).</p>
   <p>Analyses : collectif Nos services publics, Rapport sur l’état des services publics (édition et page sous chaque extrait).</p>
-  <p>Calculs rejouables : <code>calculer_chiffres_comparaisons.py</code> (comparaisons), <code>nettoyer_logement.py</code>, <code>calculer_chiffres_logement.py</code> puis <code>generer_rapport_logement.py</code>.</p>
 </section>"""
 bandeau = ('<div class="take" style="border-color:var(--warn)"><strong>Brouillon en cours de vérification</strong> : '
            'chiffres non encore validés de façon indépendante, ne pas diffuser.</div>') if BROUILLON else ""
