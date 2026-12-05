@@ -12,7 +12,7 @@ import re
 URL = "https://observatoire.voixlocales.fr"
 AUTEUR = "Rémy Bajolet"
 STRUCTURE = "Voix Locales"
-CONTACT = "remy@associationlaboussole.fr"
+CONTACT = "remy@associationlaboussole.org"
 LICENCE = "CC BY 4.0"
 LICENCE_URL = "https://creativecommons.org/licenses/by/4.0/deed.fr"
 INDEXATION = False  # True le jour du lancement (8 décembre 2026) : autorise les moteurs de recherche
